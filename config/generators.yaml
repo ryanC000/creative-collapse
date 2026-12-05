@@ -1,16 +1,20 @@
-# Task 1 owns this file. TODO: the 3 prompt-generator models (Step 2).
-# None of them may be a model under test (config/models.yaml); if one overlaps, report it.
+# Task 1 owns this file: the prompt-generator model (Step 2).
+# One LLM writes every prompt from the meta-prompt. [added] The original study used
+# "multiple different models"; one generator keeps the prompt set simple.
+# It must not be a model under test (config/models.yaml), ideally not even the same
+# family: a model may collapse less on prompts written in its own style.
+#
+# Current generator: Claude Haiku, run as Claude Code subagents. Each agent got the
+# meta-prompt and a shuffled batch of 100 pairs; their output was loaded with
+# scripts/import_prompts.py --generator claude-haiku-subagent, then checked and frozen by
+# scripts/make_prompts.py. `name` must match --generator. base_url is unused while every
+# pair is imported; to generate through an API instead, give a real OpenAI-compatible
+# endpoint here.
 # API keys come from the environment variable named in api_key_env - never put keys here.
 temperature: 1.0
 top_p: 1.0
 max_tokens: 200
 generators:
-  - name: generator-a          # TODO: real model name
+  - name: claude-haiku-subagent
     base_url: http://localhost:8010/v1
-    api_key_env: GENERATOR_A_API_KEY
-  - name: generator-b          # TODO
-    base_url: http://localhost:8011/v1
-    api_key_env: GENERATOR_B_API_KEY
-  - name: generator-c          # TODO
-    base_url: http://localhost:8012/v1
-    api_key_env: GENERATOR_C_API_KEY
+    api_key_env: GENERATOR_API_KEY

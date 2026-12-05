@@ -1,0 +1,75 @@
+{
+  "created": "2026-12-05T19:30:35Z",
+  "seed": 42,
+  "n_prompts": 1000,
+  "per_split": {
+    "public": 800,
+    "heldout": 200
+  },
+  "per_form": {
+    "sonnet": 100,
+    "haiku": 100,
+    "rhyming couplets": 100,
+    "limerick": 100,
+    "villanelle": 100,
+    "ballad": 100,
+    "ode": 100,
+    "tanka": 100,
+    "free verse": 100,
+    "quatrain": 100
+  },
+  "per_generator": {
+    "claude-haiku-subagent": 1000
+  },
+  "attempts": {
+    "1": 1000
+  },
+  "rejections": {},
+  "generators_also_under_test": [],
+  "metaprompt": "Write one request that a person might type to an AI assistant asking for a poem.\nThe poem must be a {form} about {subject}.\nWrite it the way a real user would: casual or formal wording, with the form and the subject\nin either order. Mention only the form and the subject: add no tone, length, audience or\nother instructions.\nReturn only the request.",
+  "generators": [
+    {
+      "name": "claude-haiku-subagent",
+      "temperature": 1.0,
+      "top_p": 1.0,
+      "max_tokens": 200
+    }
+  ],
+  "examples": [
+    {
+      "prompt_id": "q0819",
+      "form": "free verse",
+      "subject": "rice",
+      "generator_model": "claude-haiku-subagent",
+      "prompt_text": "Write a free verse poem about rice."
+    },
+    {
+      "prompt_id": "q0140",
+      "form": "haiku",
+      "subject": "barbers",
+      "generator_model": "claude-haiku-subagent",
+      "prompt_text": "Could you write a haiku about barbers? Thanks."
+    },
+    {
+      "prompt_id": "q0030",
+      "form": "sonnet",
+      "subject": "cycling",
+      "generator_model": "claude-haiku-subagent",
+      "prompt_text": "Could you write a sonnet about cycling?"
+    },
+    {
+      "prompt_id": "q0948",
+      "form": "quatrain",
+      "subject": "newspapers",
+      "generator_model": "claude-haiku-subagent",
+      "prompt_text": "Please write a quatrain about newspapers."
+    },
+    {
+      "prompt_id": "q0352",
+      "form": "limerick",
+      "subject": "hotels",
+      "generator_model": "claude-haiku-subagent",
+      "prompt_text": "Write a limerick about hotels."
+    }
+  ]
+}

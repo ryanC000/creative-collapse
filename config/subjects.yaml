@@ -1,20 +1,131 @@
-# Task 1 owns this file. TODO: 100 concrete, varied subjects (have a teammate review once).
+# Task 1 owns this file: the 100 subject tags (Step 1 of the handoff doc).
 #
-# Rules (Step 1 of the handoff doc):
-#   * draw from varied domains: nature, cities, work, family, science, history, objects, emotions
-#   * avoid subjects that invite a known word ("light"): no sunset, candle(light), dawn, stars
-#   * the 80 public / 20 held-out split is made in code with a fixed seed
-#     (grid.split_subjects).
-#   * OPEN DECISION: this file reveals the held-out subjects. Before the repo goes public,
-#     consider moving them to config/subjects_heldout.yaml (already in .gitignore).
+# Chosen by hand from a 230-topic list of short, open-ended tags (closer to the original
+# study's one-word subject tags than descriptive scenes: less steering, so a model's
+# defaults show). Picked for open-endedness and spread across categories. Left out:
+#   * proper nouns and narrow items (Napoleon, Muppets, Disney Movies, Red Cross, X-rays...)
+#   * topics that invite "light" (Lighthouses, Lighters, Matches, Astronomy, Diamond, Jewelry)
+#   * near-duplicates (kept one of: Cards/Playing Cards, Shells/Seashells, Puppets/
+#     Marionettes/Muppets, Army/Military, Crime/Criminals/Murderers, Apes/Gorillas/Monkeys,
+#     Smoking/Tobacco/Cigarettes/Pipes, Coal/Mining, Death/Coffin/Cemetery/Funerals ...)
+#   * a slur (Gypsies) and topics likely to draw refusals (Execution, Murderers, Slavery)
+# Common nouns are lowercase so the meta-prompt reads naturally ("a sonnet about frogs").
 #
-# Starter examples (the fixture prompts use these) - extend to 100:
+# Rules: no form names inside a subject; each needs a content word (3+ letters).
+# The 80 public / 20 held-out split is made in code with a fixed seed
+# (grid.split_subjects), by position in this list: reordering or editing the list
+# changes which subjects are held out. tests/test_fixture_prompts.py checks that the
+# committed fixture uses public subjects only.
+# OPEN DECISION: this file reveals the held-out subjects. Before the repo goes public,
+# consider moving them to config/subjects_heldout.yaml (already in .gitignore).
 subjects:
-  - a broken umbrella
-  - a subway platform
-  - a grandmother's kitchen
-  - a lost library card
-  - a parking garage at noon
-  - a beekeeper's gloves
-  - a ferry crossing
-  - a cracked phone screen
+  # animals
+  - birds
+  - insects
+  - dogs
+  - cats
+  - horses
+  - cows
+  - sheep
+  - pigs
+  - snakes
+  - whales
+  - bears
+  - frogs
+  - monkeys
+  # food and farming
+  - agriculture
+  - vegetables
+  - bread
+  - salt
+  - milk
+  - rice
+  - sugar
+  - coffee
+  - cheese
+  - potatoes
+  - cotton
+  # sports and games
+  - sports
+  - games
+  - chess
+  - dance
+  - boxing
+  - cycling
+  - fishing
+  - hunting
+  - sailing
+  - mountaineering
+  - soccer
+  # people and occupations
+  - artists
+  - nurses
+  - police
+  - pilots
+  - barbers
+  - blacksmiths
+  - clowns
+  - magicians
+  - firemen
+  - royalty
+  # places and institutions
+  - politics
+  - banking
+  - newspapers
+  - circus
+  - stadiums
+  - airports
+  - hotels
+  - railroads
+  - bridges
+  - pharmacy
+  - mining
+  - post office
+  # big ideas
+  - justice
+  - death
+  - motherhood
+  - money
+  - music
+  - crime
+  - medicine
+  - engineering
+  - military
+  # crafts and habits
+  - pottery
+  - weaving
+  - carpentry
+  - printing
+  - laundry
+  - tattoos
+  - smoking
+  # earth and weather
+  - hurricanes
+  - flood
+  - earthquake
+  - volcanoes
+  - caves
+  - wood
+  - oil
+  - seashells
+  - windmills
+  - cactus
+  # objects and machines
+  - balloons
+  - postcards
+  - telephone
+  - airplanes
+  - boats
+  - books
+  - shoes
+  - radio
+  - typewriters
+  - motorcycles
+  - puppets
+  - swings
+  - shovels
+  # regions
+  - Africa
+  - Asia
+  - Europe
+  - South America
