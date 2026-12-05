@@ -81,7 +81,9 @@ def headline_scalars(sections: dict) -> dict[str, float]:
         for form, v in sections["self_similarity"]["by_form"].items():
             out[f"self_sim_{form}"] = v
     if "phrases" in sections:
-        _put(out, "phrase_top1_share", sections["phrases"].get("top1_share"))
+        top = sections["phrases"].get("top")
+        if top is not None:
+            out["phrase_top1_share"] = top[0]["share"] if top else 0.0
     if "cross_subject" in sections:
         cs = sections["cross_subject"]
         _put(out, "cross_subject_jaccard", cs.get("mean_jaccard"))

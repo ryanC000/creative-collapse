@@ -116,14 +116,16 @@ def test_bootstrap_copies_are_not_repeats():
 
 def test_headline_scalars_newer_sections():
     sections = {"openings": {"top": [], "top1_share": 0.1, "repeated_share": 0.3},
-                "phrases": {"top": [], "top1_share": 0.05},
+                "phrases": {"n": 4, "top": [{"phrase": "in the hush of", "share": 0.05}],
+                            "top_mean_share": 0.03},
                 "cross_subject": {"mean_jaccard": 0.08, "same_subject_mean_jaccard": 0.11},
                 "titles": {"n_titled": 0, "distinct_per_titled": 0.0, "top": []}}
     assert headline_scalars(sections) == pytest.approx({
         "opening_top1_share": 0.1, "opening_repeated_share": 0.3, "phrase_top1_share": 0.05,
         "cross_subject_jaccard": 0.08, "same_subject_jaccard": 0.11, "distinct_per_titled": 0.0})
     # Fields not there yet are left out rather than failing.
-    assert headline_scalars({"cross_subject": {"mean_jaccard": 0.08}, "phrases": {}}) == {"cross_subject_jaccard": 0.08}
+    assert headline_scalars({"cross_subject": {"mean_jaccard": 0.08, "same_subject_mean_jaccard": None},
+                             "phrases": {"n": 4, "top": [], "top_mean_share": 0.0}}) ==         {"cross_subject_jaccard": 0.08, "phrase_top1_share": 0.0}
 
 
 def test_headline_scalars():

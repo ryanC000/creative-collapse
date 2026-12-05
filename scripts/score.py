@@ -66,19 +66,9 @@ def per_model(model: str, records: list[dict], out_dir: Path, stages: set[str], 
     if "adherence" in stages:
         sections["adherence"] = run_stage("adherence", model, lambda: adherence_stats(records))
     if stages & {"baseline", "ci"}:
-        # Leave rhyme out of baseline/ci (instead of skipping them) until rhyme_stats exists.
-        try:
-            rhyme_stats(records[:1])
-            use_rhyme = True
-        except NotImplementedError:
-            use_rhyme = False
-
         def scalars(rs: list[dict]) -> dict[str, float]:
             """Every headline number for one set of records, from one compute_all call."""
-            secs = compute_all(rs)
-            if use_rhyme:
-                secs["rhyme"] = rhyme_stats(rs)
-            return headline_scalars(secs)
+            return headline_scalars({**compute_all(rs), "rhyme": rhyme_stats(rs)})
 
     if "baseline" in stages:
         b = run_stage("baseline", model, lambda: scalars(shuffled_corpus(records, seed=seed)))
