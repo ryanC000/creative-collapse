@@ -11,7 +11,7 @@ This benchmark recreates Jacob Matthews's poetry-generation study (presented Nov
 **Pipeline**
 
 1. **Prompt grid:** pair poem forms with subject-matter tags (cross product).
-2. **Prompt variation:** a meta-prompt asks other LLMs to turn each (form, tag) pair into a natural prompt.
+2. **Prompt variation:** a meta-prompt asks a separate LLM to turn each (form, tag) pair into a natural prompt.
 3. **Generation:** the model under test writes one poem per prompt.
 4. **Lexical analysis:** word frequency, openings, titles, self-similarity by form, rhyme concentration ("laziness").
 5. **Baselines and reporting:** compare against a random baseline and other models; report a profile.
@@ -41,41 +41,44 @@ Every prompt starts from one (form, subject) pair; the grid is the full cross pr
 |  | Original study | This benchmark |
 | --- | --- | --- |
 | Forms | 15 (named in notes: sonnet, couplet, haiku) | 10 **\[added\]**: sonnet, haiku, rhyming couplets, limerick, villanelle, ballad, ode, tanka, free verse, quatrain |
-| Subject tags | 248 | 100 **\[added\]**, drawn from varied domains (nature, cities, work, family, science, history, objects, emotions) |
+| Subject tags | 248 | 100 **\[added\]**: short, open-ended tags (e.g. frogs, salt, justice, railroads), hand-picked from a 230-topic list and spread across animals, food and farming, sports, occupations, institutions, big ideas, crafts, weather, objects and regions |
 | Pairs | 15 × 248 = 3,720 | 10 × 100 = 1,000 |
 | Extra prompt element | "A reduced version of a poem" in the prompt (meaning unclear in notes) | Left out by default; see Gaps |
 
 **Rules for the subject list \[added\]**
 
-- Avoid subjects that invite a known word (no "sunset," "candlelight"), so recurring words like "light" can't be blamed on the tags.
+- Use short, open-ended tags (one or two words), not descriptive scenes: a bare tag gives the model little to steer by, so its defaults show. This is also closer to the original's subject-matter tags.
+- Leave out proper nouns and narrow items (Napoleon, Muppets), near-duplicates (keep one of Puppets, Marionettes, Muppets), slurs, and topics likely to draw refusals (Execution).
+- Avoid subjects that invite a known word (no "lighthouses," "astronomy"), so recurring words like "light" can't be blamed on the tags.
 - Keep 20% of tags private as a held-out set, so the benchmark can't be trained on.
 
 **Record format \[added\]**
 
 ```json
-{"pair_id": "p0001", "form": "villanelle", "subject": "a broken umbrella"}
+{"pair_id": "p0001", "form": "villanelle", "subject": "frogs"}
 ```
 
 ## Step 2: prompt variation through a meta-prompt
 
-Each (form, subject) pair is turned into a natural-sounding prompt by a different LLM, so the prompts vary the way real people write them; the original study produced about 70,000 varied prompts this way, using several generator models.
+Each (form, subject) pair is turned into a natural-sounding prompt by a separate generator LLM (never a model under test), so the prompts vary the way real people write them; the original study produced about 70,000 varied prompts this way, using several generator models.
 
-**What varies (from the notes):** subject matter phrasing, the order in which form and subject appear, and added special instructions.
+**What varies:** in the original (from the notes), subject matter phrasing, the order in which form and subject appear, and added special instructions. Here **\[added\]**, only the phrasing and the order: every prompt names just the form and the subject, so all prompts ask for the same thing and differences between poems come from the model. See Gaps.
 
 **Procedure**
 
-1. For each pair, send the meta-prompt to one of 3 generator models **\[added\]**, rotating so each writes about a third of the prompts. The original used "multiple different models."
-2. Validate each prompt **\[added\]**: it must name the form and the subject; reject and regenerate if not; drop exact duplicates.
+1. Send the meta-prompt for every pair to one generator model **\[added\]**. The original used "multiple different models"; one model keeps the prompt set simple and reproducible, at the cost of a single prompt-writing style (sampling at temperature 1.0 supplies the variation).
+2. Validate each prompt **\[added\]**: it must name the form (or an alias) and the subject (singular or plural), be 4 to 25 words long, and not repeat an accepted prompt; regenerate up to 3 times, then hand-fix.
 3. Freeze the prompt set. Every model under test receives the identical 1,000 prompts.
-4. Exclude the model under test from the generators, or report it when it overlaps **\[added\]**, since a model may collapse less on prompts written in its own style.
+4. The generator must not be a model under test, and ideally not from the same family as one **\[added\]**, since a model may collapse less on prompts written in its own style. With a single generator an overlap would affect all 1,000 prompts; report any that remains.
 
 **Meta-prompt template \[added\]** (the original wording isn't in the notes):
 
 ```text
 Write one request that a person might type to an AI assistant asking for a poem.
 The poem must be a {form} about {subject}.
-Write it the way a real user would: you may mention the subject before or after the form,
-use casual or formal wording, and add at most one special instruction (tone, length, audience).
+Write it the way a real user would: casual or formal wording, with the form and the subject
+in either order. Mention only the form and the subject: add no tone, length, audience or
+other instructions.
 Return only the request.
 ```
 
@@ -163,7 +166,7 @@ poetry-collapse/
   config/
     forms.yaml          # Task 1: the 10 forms, with rhyming: true/false
     subjects.yaml       # Task 1: the 100 tags (80 public, 20 held out)
-    generators.yaml     # Task 1: the 3 prompt-generator models
+    generators.yaml     # Task 1: the prompt-generator model
     models.yaml         # Task 2: models under test and sampling settings
   data/
     fixtures/           # shared sample files so Tasks 2-4 can start at once
@@ -206,13 +209,13 @@ Three file formats connect the four tasks; agree on them in hour one and change 
 **1. Prompts** (`data/prompts/prompts_public.jsonl`, `prompts_heldout.jsonl`), one line per prompt, written by Task 1:
 
 ```json
-{"prompt_id": "q0001", "pair_id": "p0001", "form": "villanelle", "subject": "a broken umbrella", "rhyming": true, "generator_model": "qwen2.5-7b-instruct", "prompt_text": "Could you write me a villanelle about a broken umbrella? Keep it wistful.", "split": "public"}
+{"prompt_id": "q0001", "pair_id": "p0001", "form": "villanelle", "subject": "frogs", "rhyming": true, "generator_model": "prompt-generator", "prompt_text": "Could you write me a villanelle about frogs?", "split": "public"}
 ```
 
 **2. Generations** (`data/generations/{model}.jsonl`), one line per poem, written by Task 2:
 
 ```json
-{"prompt_id": "q0001", "pair_id": "p0001", "form": "villanelle", "subject": "a broken umbrella", "rhyming": true, "model": "llama-3.1-8b-instruct", "temperature": 0.7, "top_p": 0.9, "title": "The Weight of Rain", "poem": "line one\nline two\n...", "raw_output": "...", "status": "ok", "timestamp": "2026-12-06T14:02:11Z"}
+{"prompt_id": "q0001", "pair_id": "p0001", "form": "villanelle", "subject": "frogs", "rhyming": true, "model": "llama-3.1-8b-instruct", "temperature": 0.7, "top_p": 0.9, "title": "The Weight of Rain", "poem": "line one\nline two\n...", "raw_output": "...", "status": "ok", "timestamp": "2026-12-06T14:02:11Z"}
 ```
 
 `status` is `ok`, `empty`, `truncated` or `error`. Scoring uses `ok` rows only. `title` is `null` when the poem has none. `poem` holds the body only, lines separated by `\n`.
@@ -242,7 +245,7 @@ Three file formats connect the four tasks; agree on them in hour one and change 
 
 You turn 10 forms × 100 subjects into 1,000 frozen, varied, validated prompts (Steps 1 and 2 above), and your output is the input for everything else, so ship a 20-prompt sample first.
 
-**Inputs:** none (you write the configs). **Outputs:** `config/forms.yaml`, `config/subjects.yaml`, `config/generators.yaml`, `data/fixtures/prompts_sample.jsonl`, `data/prompts/prompts_public.jsonl`, `data/prompts/prompts_heldout.jsonl`.
+**Inputs:** none (you write the configs). **Outputs:** `config/forms.yaml`, `config/subjects.yaml`, `config/generators.yaml`, `data/fixtures/prompts_sample.jsonl`, `data/prompts/prompts_public.jsonl`, `data/prompts/prompts_heldout.jsonl`, `data/prompts/summary.json`.
 
 **Functions to implement**
 
@@ -257,26 +260,28 @@ def build_grid(forms: list[dict], subjects: list[str]) -> list[dict]:   # cross 
 METAPROMPT: str                                       # template from Step 2
 def render_metaprompt(form: str, subject: str) -> str:
 def generate_prompt(pair: dict, generator: dict, client) -> str:     # one API call
-def assign_generators(pairs: list[dict], generators: list[dict], seed=42) -> list[tuple[dict, dict]]:  # balanced rotation
+def assign_generators(pairs: list[dict], generators: list[dict], seed=42) -> list[tuple[dict, dict]]:  # balanced rotation (one generator: it gets every pair)
 
 # src/collapse/prompts/validate.py
-def is_valid(prompt_text: str, form: str, subject: str) -> bool:      # names form + key subject words, length 8-80 words
+def is_valid(prompt_text: str, form: str, subject: str) -> bool:      # names form + a subject word (singular/plural ok), length 4-25 words
 def dedupe(prompts: list[dict]) -> list[dict]:
 ```
 
 **Steps**
 
+**Running it:** `scripts/make_prompts.py` (logic in `prompts/pipeline.py`) is one command and safe to rerun: it checkpoints each pair to `data/prompts/progress.jsonl`, resumes after a crash, takes hand-fixes from `data/prompts/overrides.yaml` (`pair_id: prompt text`), and writes the frozen files only when every "done when" check passes. `--limit 10` is a trial run; `--force` rewrites a frozen set from progress and overrides without generating new prompts. Both `progress.jsonl` and `overrides.yaml` are gitignored, since they can hold held-out prompts.
+
 - [ ] Hour one: write `prompts_sample.jsonl` by hand (20 prompts, mixed forms, following format 1) and share it.
 - [ ] Write `forms.yaml`: sonnet, haiku, rhyming couplets, limerick, villanelle, ballad, ode, tanka, free verse, quatrain, each with `rhyming: true/false` (rhyming: sonnet, couplets, limerick, villanelle, ballad, quatrain).
-- [ ] Write `subjects.yaml`: 100 concrete, varied subjects across domains; avoid ones that invite "light" (sunset, candle, dawn, stars). Have a teammate review the list once.
+- [ ] Write `subjects.yaml`: 100 short, open-ended tags following the rules in Step 1. Have a teammate review the list once, before the full run (editing or reordering it changes which tags are held out).
 - [ ] Split 80 public / 20 held out with a fixed seed.
-- [ ] Pick 3 generator models (none of them a model under test) in `generators.yaml`.
-- [ ] Generate one prompt per pair; validate; regenerate failures up to 3 times; then log and hand-fix.
-- [ ] Write the two prompt files and a short summary: count per form, per generator, and 5 random examples.
+- [ ] Pick 1 generator model in `generators.yaml`: not a model under test, ideally not from the same family as one.
+- [ ] Generate one prompt per pair; validate; regenerate failures up to 3 times; then log and hand-fix (in `overrides.yaml`). Read the prompts from a `--limit 10` trial first.
+- [ ] Write the two prompt files and a short summary (`summary.json`): counts per form and split, attempts and rejection reasons, and 5 random public examples.
 
-**Matching "key subject words" \[added\]:** a prompt is valid if it contains the form name (or an accepted alias, e.g. "couplets" for "rhyming couplets") and at least one non-stopword from the subject.
+**Matching "key subject words" \[added\]:** a prompt is valid if it contains the form name (or an accepted alias, e.g. "couplets" for "rhyming couplets") and at least one non-stopword from the subject, singular or plural ("frog" counts for "frogs").
 
-**Done when:** 1,000 prompts total (800 public, 200 held out), every one valid, no duplicates, generators balanced within ±5%, all in format 1. Tests: `test_grid.py` (cross product size, split sizes, reproducibility with seed) and `test_validate.py`.
+**Done when:** 1,000 prompts total (800 public, 200 held out), every one valid, no duplicates, all in format 1. Tests: `test_grid.py` (cross product size, split sizes, reproducibility with seed), `test_validate.py`, `test_pipeline.py` (resume, checks, freeze) and `test_fixture_prompts.py` (the committed fixture uses public subjects only).
 
 ## Task 2: generation runner (owner: \_\_\_)
 
@@ -487,13 +492,14 @@ Five checkpoints keep the four tasks in sync; the hours assume a 24-hour hackath
 
 ## Gaps in the source and choices made to fill them
 
-The study is unpublished and known only through lecture notes, so seven points are filled by choices of ours; ask Matthews about them before presenting this as a replication.
+The study is unpublished and known only through lecture notes, so eight points are filled by choices of ours; ask Matthews about them before presenting this as a replication.
 
 | Gap in the notes | Choice made here | Question for Matthews |
 | --- | --- | --- |
 | "A reduced version of a poem in the prompt" | Left out | Was an example poem included in each prompt, and how was it reduced? |
-| Which 15 forms and 248 tags | 10 forms and 100 tags, listed in Step 1 | Can the form and tag lists be shared? |
-| Meta-prompt wording and generator models | Template in Step 2; 3 rotating generators | What did the meta-prompt say, and which models wrote the prompts? |
+| Which 15 forms and 248 tags | 10 forms and 100 short tags hand-picked from a 230-topic list (Step 1) | Can the form and tag lists be shared? |
+| Meta-prompt wording and generator models | Template in Step 2; one generator model | What did the meta-prompt say, and which models wrote the prompts? |
+| Special instructions in prompts (one source of variation in the notes) | Left out: prompts name only the form and the subject | Which instructions were added, and did they change how collapsed the poems were? |
 | Sampling settings | Each model's defaults, recorded | What temperature and decoding settings were used? |
 | How self-similarity was measured | Mean pairwise Jaccard within each form | Which similarity measure produced the haiku finding? |
 | How the random baseline was built | Word shuffle preserving length | What was the random baseline? |

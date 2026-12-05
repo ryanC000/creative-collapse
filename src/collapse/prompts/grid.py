@@ -63,7 +63,7 @@ def split_subjects(
 def build_grid(forms: list[dict], subjects: list[str]) -> list[dict]:
     """Cross product -> pair records (schemas.Pair):
 
-        {"pair_id": "p0001", "form": "villanelle", "subject": "a broken umbrella", "rhyming": True}
+        {"pair_id": "p0001", "form": "villanelle", "subject": "frogs", "rhyming": True}
 
     pair_ids are zero-padded, sequential and unique. len == len(forms) * len(subjects).
     Order: form-major (all subjects for the first form, then the next form).
