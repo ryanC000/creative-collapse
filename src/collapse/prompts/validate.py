@@ -22,9 +22,24 @@ def is_valid(prompt_text: str, form: str, subject: str, aliases: tuple[str, ...]
     Form names match whole words only, after normalization ("ode" does not match "code";
     "free-verse" matches "free verse").
     """
-    if not MIN_WORDS <= len(prompt_text.split()) <= MAX_WORDS:
-        return False
-    return names_form(prompt_text, form, aliases) and names_subject(prompt_text, subject)
+    return rejection_reason(prompt_text, form, subject, aliases) is None
+
+
+def rejection_reason(
+    prompt_text: str, form: str, subject: str, aliases: tuple[str, ...] = ()
+) -> str | None:
+    """Why is_valid would reject the prompt: "too_short", "too_long", "no_form" or
+    "no_subject" (first failing check), or None if it is valid."""
+    n_words = len(prompt_text.split())
+    if n_words < MIN_WORDS:
+        return "too_short"
+    if n_words > MAX_WORDS:
+        return "too_long"
+    if not names_form(prompt_text, form, aliases):
+        return "no_form"
+    if not names_subject(prompt_text, subject):
+        return "no_subject"
+    return None
 
 
 def names_form(prompt_text: str, form: str, aliases: tuple[str, ...] = ()) -> bool:

@@ -57,6 +57,11 @@ python scripts/score.py          --generations data/generations --out data/score
 python scripts/build_report.py   --scores data/scores --out reports/report.md      # Task 4
 ```
 
+`make_prompts.py` is safe to rerun: it checkpoints to `data/prompts/progress.jsonl`, resumes after a crash, and
+freezes the prompt files only when all 1,000 prompts pass the checks. Pairs that keep failing validation
+can be hand-fixed in `data/prompts/overrides.yaml` (`pair_id: prompt text`). Once frozen, it won't
+regenerate without `--force`. Try the generators first with `--limit 10`.
+
 `score.py --only metrics` / `--only rhyme baseline ci` runs one task's sections.
 Sections that aren't implemented yet print `skipped` instead of crashing. To develop on
 the fixture: `python scripts/score.py --generations data/fixtures/generations_sample.jsonl`.
