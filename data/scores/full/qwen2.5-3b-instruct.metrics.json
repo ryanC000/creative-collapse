@@ -1,0 +1,485 @@
+{
+  "model": "qwen2.5-3b-instruct",
+  "n_poems": 1000,
+  "word_share": {
+    "top": [
+      {
+        "word": "silent",
+        "share": 0.311
+      },
+      {
+        "word": "shadows",
+        "share": 0.269
+      },
+      {
+        "word": "whispers",
+        "share": 0.246
+      },
+      {
+        "word": "dance",
+        "share": 0.239
+      },
+      {
+        "word": "light",
+        "share": 0.193
+      },
+      {
+        "word": "heart",
+        "share": 0.185
+      },
+      {
+        "word": "world",
+        "share": 0.18
+      },
+      {
+        "word": "dreams",
+        "share": 0.173
+      },
+      {
+        "word": "like",
+        "share": 0.166
+      },
+      {
+        "word": "night",
+        "share": 0.165
+      },
+      {
+        "word": "every",
+        "share": 0.153
+      },
+      {
+        "word": "hands",
+        "share": 0.144
+      },
+      {
+        "word": "soft",
+        "share": 0.133
+      },
+      {
+        "word": "yet",
+        "share": 0.128
+      },
+      {
+        "word": "air",
+        "share": 0.123
+      },
+      {
+        "word": "deep",
+        "share": 0.122
+      },
+      {
+        "word": "secrets",
+        "share": 0.122
+      },
+      {
+        "word": "earth",
+        "share": 0.121
+      },
+      {
+        "word": "whisper",
+        "share": 0.121
+      },
+      {
+        "word": "hearts",
+        "share": 0.116
+      }
+    ]
+  },
+  "openings": {
+    "top": [
+      {
+        "opening": "there once was",
+        "share": 0.043
+      },
+      {
+        "opening": "in the quiet",
+        "share": 0.023
+      },
+      {
+        "opening": "in fields where",
+        "share": 0.017
+      },
+      {
+        "opening": "in the heart",
+        "share": 0.015
+      },
+      {
+        "opening": "in fields of",
+        "share": 0.007
+      },
+      {
+        "opening": "in a room",
+        "share": 0.005
+      },
+      {
+        "opening": "in halls of",
+        "share": 0.005
+      },
+      {
+        "opening": "in shadows deep",
+        "share": 0.005
+      },
+      {
+        "opening": "in shadows of",
+        "share": 0.005
+      },
+      {
+        "opening": "crime whispers in",
+        "share": 0.004
+      }
+    ],
+    "top1_share": 0.043,
+    "repeated_share": 0.262
+  },
+  "titles": {
+    "n_titled": 275,
+    "distinct_per_titled": 0.8909090909090909,
+    "top": [
+      {
+        "title": "cotton",
+        "count": 4
+      },
+      {
+        "title": "bread",
+        "count": 3
+      },
+      {
+        "title": "hurricanes",
+        "count": 3
+      },
+      {
+        "title": "pigs",
+        "count": 3
+      },
+      {
+        "title": "pilots",
+        "count": 3
+      },
+      {
+        "title": "pottery",
+        "count": 3
+      },
+      {
+        "title": "puppets",
+        "count": 3
+      },
+      {
+        "title": "rice",
+        "count": 3
+      },
+      {
+        "title": "seashells",
+        "count": 3
+      },
+      {
+        "title": "agriculture",
+        "count": 2
+      }
+    ]
+  },
+  "self_similarity": {
+    "by_form": {
+      "ballad": 0.03929987257570037,
+      "free verse": 0.03938338104190913,
+      "haiku": 0.017011168931388744,
+      "limerick": 0.01028733774331385,
+      "ode": 0.04438224802274307,
+      "quatrain": 0.016548885682561014,
+      "rhyming couplets": 0.013069675987260606,
+      "sonnet": 0.042458740928384295,
+      "tanka": 0.02968630225241493,
+      "villanelle": 0.011292939741438093
+    }
+  },
+  "phrases": {
+    "n": 4,
+    "top": [
+      {
+        "phrase": "in the heart of",
+        "share": 0.044
+      },
+      {
+        "phrase": "the heart of the",
+        "share": 0.038
+      },
+      {
+        "phrase": "in the quiet of",
+        "share": 0.025
+      },
+      {
+        "phrase": "a testament to the",
+        "share": 0.024
+      },
+      {
+        "phrase": "the quiet of the",
+        "share": 0.014
+      },
+      {
+        "phrase": "where shadows play and",
+        "share": 0.014
+      },
+      {
+        "phrase": "in the hands of",
+        "share": 0.012
+      },
+      {
+        "phrase": "in fields where the",
+        "share": 0.011
+      },
+      {
+        "phrase": "in the silence of",
+        "share": 0.01
+      },
+      {
+        "phrase": "in fields of green",
+        "share": 0.009
+      },
+      {
+        "phrase": "in shadows deep where",
+        "share": 0.009
+      },
+      {
+        "phrase": "in the air a",
+        "share": 0.009
+      },
+      {
+        "phrase": "in the dance of",
+        "share": 0.009
+      },
+      {
+        "phrase": "where shadows dance and",
+        "share": 0.009
+      },
+      {
+        "phrase": "of love and loss",
+        "share": 0.008
+      },
+      {
+        "phrase": "the silence of the",
+        "share": 0.008
+      },
+      {
+        "phrase": "a whisper in the",
+        "share": 0.007
+      },
+      {
+        "phrase": "in a room where",
+        "share": 0.007
+      },
+      {
+        "phrase": "in the midst of",
+        "share": 0.007
+      },
+      {
+        "phrase": "in the shadows of",
+        "share": 0.007
+      }
+    ],
+    "top_mean_share": 0.014050000000000003
+  },
+  "cross_subject": {
+    "mean_jaccard": 0.017458114771206103,
+    "same_subject_mean_jaccard": 0.05565494718420406,
+    "n_pairs": 5000
+  },
+  "rhyme": {
+    "capability_pairs": 507,
+    "top10pct_share": 0.24963072378138848,
+    "top_pairs": [
+      [
+        "light",
+        "night",
+        10
+      ],
+      [
+        "play",
+        "sway",
+        9
+      ],
+      [
+        "bright",
+        "light",
+        7
+      ],
+      [
+        "day",
+        "sway",
+        5
+      ],
+      [
+        "light",
+        "might",
+        5
+      ],
+      [
+        "light",
+        "sight",
+        5
+      ],
+      [
+        "song",
+        "strong",
+        5
+      ],
+      [
+        "art",
+        "heart",
+        4
+      ],
+      [
+        "bright",
+        "might",
+        4
+      ],
+      [
+        "bright",
+        "night",
+        4
+      ]
+    ],
+    "oov_rate": 0.006452802359882006
+  },
+  "adherence": {
+    "form_rate": 0.43,
+    "subject_rate": 0.719,
+    "form_by_form": {
+      "ballad": 0.28,
+      "free verse": 0.98,
+      "haiku": 0.62,
+      "limerick": 0.56,
+      "ode": 0.99,
+      "quatrain": 0.3,
+      "rhyming couplets": 0.2,
+      "sonnet": 0.14,
+      "tanka": 0.21,
+      "villanelle": 0.02
+    },
+    "threshold": 0.8,
+    "flag": true
+  },
+  "baseline": {
+    "word_share_top1": 0.338,
+    "opening_top1_share": 0.001,
+    "opening_repeated_share": 0.0,
+    "distinct_per_titled": 0.8654545454545455,
+    "self_sim_ballad": 0.04160421159915113,
+    "self_sim_free verse": 0.03400421952462878,
+    "self_sim_haiku": 0.006140433656900369,
+    "self_sim_limerick": 0.01314643168740714,
+    "self_sim_ode": 0.04460630186133887,
+    "self_sim_quatrain": 0.012293884771823055,
+    "self_sim_rhyming couplets": 0.013998076073711006,
+    "self_sim_sonnet": 0.04392347505682661,
+    "self_sim_tanka": 0.010474752881637508,
+    "self_sim_villanelle": 0.026708844149592764,
+    "phrase_top1_share": 0.003,
+    "cross_subject_jaccard": 0.019815646190131524,
+    "same_subject_jaccard": 0.020117850879355432,
+    "rhyme_top10pct_share": 0.4117647058823529
+  },
+  "ci": {
+    "word_share_top1": [
+      0.284,
+      0.339
+    ],
+    "opening_top1_share": [
+      0.031975,
+      0.056
+    ],
+    "opening_repeated_share": [
+      0.232,
+      0.29400000000000004
+    ],
+    "distinct_per_titled": [
+      0.8594891110083308,
+      0.9202093221370329
+    ],
+    "self_sim_ballad": [
+      0.03478642032894068,
+      0.04380725867976407
+    ],
+    "self_sim_free verse": [
+      0.03570551212512969,
+      0.04367489186509526
+    ],
+    "self_sim_haiku": [
+      0.012511763996043918,
+      0.022524742343443822
+    ],
+    "self_sim_limerick": [
+      0.00842457079982315,
+      0.012665886284128495
+    ],
+    "self_sim_ode": [
+      0.041048144474005246,
+      0.048283977473050556
+    ],
+    "self_sim_quatrain": [
+      0.013547108389957886,
+      0.020083964538193423
+    ],
+    "self_sim_rhyming couplets": [
+      0.010682986605175863,
+      0.015631777842259963
+    ],
+    "self_sim_sonnet": [
+      0.0387107194728496,
+      0.04668740470737173
+    ],
+    "self_sim_tanka": [
+      0.02426959285334179,
+      0.035916253758750766
+    ],
+    "self_sim_villanelle": [
+      0.00882489951687672,
+      0.014204255872345122
+    ],
+    "phrase_top1_share": [
+      0.033,
+      0.056
+    ],
+    "cross_subject_jaccard": [
+      0.016263640165466404,
+      0.018817348585093128
+    ],
+    "same_subject_jaccard": [
+      0.052615637987084296,
+      0.059464263472926965
+    ],
+    "rhyme_top10pct_share": [
+      0.22555832173629084,
+      0.2718117013401612
+    ]
+  },
+  "vocab": {
+    "top50_overlap": {
+      "gemini-2.5-flash-lite-openrouter": 0.3698630136986301,
+      "gpt-4.1-mini-2025-04-14": 0.5384615384615384,
+      "llama-3.1-70b-instruct-openrouter": 0.35135135135135137,
+      "llama-3.1-8b-instruct-openrouter": 0.3698630136986301,
+      "qwen2.5-72b-instruct-openrouter": 0.6949152542372882
+    },
+    "overrepresented": [
+      "thus",
+      "doth",
+      "heals",
+      "men",
+      "learn",
+      "four",
+      "seems",
+      "mirror",
+      "title",
+      "dare",
+      "seek",
+      "shadows",
+      "world's",
+      "meal",
+      "stars",
+      "key",
+      "room",
+      "corners",
+      "speaks",
+      "binds"
+    ]
+  }
+}

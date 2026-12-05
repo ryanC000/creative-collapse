@@ -1,274 +1,210 @@
 # Poetry Collapse Benchmark
 
-Measures how homogeneous ("collapsed") a model's poems are, using transparent lexical
-counts. Method after Jacob Matthews's poetry-generation study (presented Nov 10, 2026,
-Cornell FREN 3526). **Scope:** this measures collapse, not creativity.
+A benchmark of repeated language in model-generated poetry. Across **6 models and 6,000 poems**, it measures how often models reuse openings, phrases, vocabulary, and rhymes across different prompts.
 
-The result is a profile per model: each measure reported on its own, never combined into
-a single score.
+The benchmark pairs transparent lexical measures with a composite **CCI (collapse index)** and prompt-adherence checks. Lower CCI indicates less measured repetition. It does not establish greater creativity or better poetry.
 
-The full plan, data contracts and per-task specs are in
-[the hackathon handoff doc](Poetry%20Collapse%20Benchmark%20Hackathon%20Handoff.md). Read your task's section there first.
+## Contents
 
-## Where things stand (Dec 5, 2026)
+- [Results](#results)
+- [Collapse index](#collapse-index)
+- [Benchmark design](#benchmark-design)
+- [Quickstart](#quickstart)
+- [Reproducing generation and scoring](#reproducing-generation-and-scoring)
+- [Project structure](#project-structure)
+- [Limitations](#limitations)
+- [Attribution](#attribution)
 
-| Stage | Status |
-| --- | --- |
-| Prompts | **Done.** 1,000 prompts frozen (800 public, 200 held out) |
-| Generation runner | **Code done.** Only a 100-poem pilot has been generated, from Claude Haiku, which can't be a model under test (it wrote the prompts) |
-| Measures | **Done.** All nine measures, including rhyme, merged to `main` on Dec 5; tested on the 60-poem fixture |
-| Baseline, bootstrap, report | **Not started** |
-| Fixture | **Done.** 60 poems from 2 models (see Data contracts) |
+## Results
 
-`pytest`: 148 passed, 3 skipped (Task 4's `shuffled_corpus` and `bootstrap_ci`).
+The final snapshot contains **1,000 poems per model**, evaluated on the same prompt set. Results are ordered by ascending CCI. Full-precision values, baseline measurements, and component contributions are available in [the results CSV](reports/final_scores.csv). Detailed model profiles are in [the full-run score files](data/scores/full/).
 
-## Remaining work
+| Model | Weights | Poems | CCI ↓ | Form adherence | Subject adherence |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Gemini 2.5 Flash-Lite | Closed | 1,000 | 13.38 | 94.5% | 31.2% |
+| Qwen2.5 3B Instruct | Open | 1,000 | 16.34 | **43.0%** | 71.9% |
+| GPT-4.1 mini | Closed | 1,000 | 23.42 | 99.1% | 57.6% |
+| Llama 3.1 8B Instruct | Open | 1,000 | 27.81 | 80.5% | 50.4% |
+| Llama 3.1 70B Instruct | Open | 1,000 | 29.01 | 85.5% | 35.4% |
+| Qwen2.5 72B Instruct | Open | 1,000 | 32.23 | 91.5% | 65.3% |
 
-Four teammates, one area each. Put your name in the table, work on your branch, and tick
-items off here as they merge.
+GPT-4.1 mini uses the pinned `gpt-4.1-mini-2025-04-14` snapshot. Exact model identifiers are retained in the CSV and [model configuration](config/models.yaml).
 
-| Teammate | Area | Name | Branch | Must deliver by |
-| --- | --- | --- | --- | --- |
-| 1 | Measures | ___ | `task3-metrics` | `compute_all` and `rhyme_stats` merged by **M2** |
-| 2 | Models and generation | ___ | `task2-generation` | Sample poems by **M2**, full run by **M3** |
-| 3 | Baseline, bootstrap, scoring pipeline | ___ | `task4-baseline` | Working `baseline` and `ci` sections by **M2** |
-| 4 | Report and release | ___ | `task4-report` | Report skeleton by mid-hackathon, final by **M4** |
+### Repetition and index contributions
 
-Suggested people: Teammate 1 is Task 3's current owner (they already have most of the
-code), Teammate 2 is Task 2's owner (they built the runner), Teammate 3 is Task 4's
-owner, and Teammate 4 is Task 1's owner, who is now free.
+![CCI by model, showing contributions from repeated openings, rhyme concentration, and recurring phrases](reports/figures/cci_comparison.png)
 
-**First, together (10 minutes):** sign off on the new score-file keys (`phrases`,
-`cross_subject`, `adherence`, and `rhyme` moving to Task 3), since every task reads or
-writes them.
+Gemini has the lowest CCI in this snapshot. Qwen 3B also has a low score, but only 43.0% of its poems pass the form check. Repeated openings contribute most of every model's CCI under the chosen weights. The larger Qwen and Llama models have higher CCI than their smaller counterparts in this run; this comparison alone does not isolate a model-size effect.
 
-**Who waits on whom:** Teammate 3 needs Teammate 1's `compute_all` and `rhyme_stats`, so
-Teammate 1 merges first. Teammate 4 needs score files: from the fixture once Teammates 1
-and 3 merge, and real ones after M3. Teammate 2 depends on no one and should start now:
-every real number waits on their runs.
+### Prompt adherence
 
-### Teammate 1: Measures
+![Form and subject adherence by model, with the existing 80 percent flag threshold](reports/figures/adherence_comparison.png)
 
-- [x] Push the Task 3 code to `task3-metrics`. Before merging, remove the single score:
-  `homogeneity.py`, `config/homogeneity.yaml`, the `homogeneity` stage, `--config` and
-  `test_homogeneity.py`.
-- [x] Implement rhyme: `line_end_words`, `rhyme_pairs` (nearest earlier rhyme within 4
-  lines) and `rhyme_stats`. Count each distinct pair once per poem, so villanelle
-  refrains don't inflate the numbers.
-- [x] **Cross-subject fix:** compare only pairs in different forms, for both the
-  cross-subject and same-subject values. (Each subject appears once per form, so
-  same-subject pairs are always different forms; mixing in same-form pairs on the
-  cross-subject side biases the result toward "subject doesn't matter".)
-- [x] **Plurals:** move `word_variants()` from `prompts/validate.py` into `common/text.py`,
-  and use it in the subject check, the phrase filter and the cross-subject filter.
-- [x] **Repeat counting** (with Teammate 3): repeated openings, phrases and titles count
-  only across different `prompt_id`s, so bootstrap copies of a poem don't count as repeats.
-- [x] Update the comments that still say Task 4 owns rhyme: `src/collapse/__init__.py`,
-  the `rhyme.py` header and the `test_rhyme_baseline.py` header.
-- [x] Use the 60-poem fixture to test `self_similarity`, the same-subject value and
-  `vocab`. Get `test_compute_all_on_fixture` passing.
-- [ ] On the first real run, open 10 poems containing the top word and the top phrase,
-  and confirm the counts.
+Form adherence checks line counts, selected syllable patterns, and minimum rhyme counts. Subject adherence checks whether the title or body contains a content word from the requested subject, including plural variants. It can miss synonyms and allusions.
 
-### Teammate 2: Models and generation
+The scoring pipeline flags a model when **either rate is below 80%**. Every model in this snapshot receives that flag because subject adherence is below the threshold. The CSV's `passes_form_threshold` field applies only to form adherence; `original_adherence_flag` reflects the combined check.
 
-The biggest job, mostly waiting on compute, so start right away.
+### Recurring vocabulary
 
-- [ ] **Pick the models:** 3 to 5 open-weight models from different families, including
-  two sizes of one family. No Claude models: Claude Haiku wrote the prompts.
-- [ ] Put the exact names, versions, providers and default sampling settings in
-  `config/models.yaml`, replacing the two placeholders.
-- [ ] Serve the models with vLLM or Ollama, and test the adapter against each one.
-- [ ] **M2:** run every model on the 20 sample prompts, hand-check 30 parsed outputs, and
-  fix parsing problems.
-- [ ] **M3:** run all 1,000 prompts per model. Re-run empty or truncated rows once, and
-  reach at least 97% `ok`. Log tokens, time, failures, and how many poems came back
-  without a title.
-- [ ] Keep `data/generations/` out of git (already gitignored).
+![Each model's most common content word and the share of poems containing it](reports/figures/top_words.png)
 
-### Teammate 3: Baseline, bootstrap and scoring pipeline
+“Silent” is the most common content word for Gemini and both Qwen models. GPT-4.1 mini uses “beneath” in 39.3% of its poems. These are per-poem occurrence rates, with each word counted at most once per poem. Vocabulary shares provide context and are not inputs to CCI.
 
-- [ ] Implement `shuffled_corpus` (`baseline/shuffle.py`).
-- [ ] Implement `bootstrap_ci` with the duplicate fix. Bootstrap resamples contain copies
-  of the same poem, and a copy must not count as a repeat: on 1,000 poems with no repeated
-  opening, the naive count gives about 0.63 instead of 0. Add that as a test.
-  (The measures already count repeated openings, phrases and titles only across different
-  `prompt_id`s, so `bootstrap_ci` can resample plainly; the test checks that it holds.)
-- [ ] **Speed:** compute every number in one pass per resample, instead of rerunning
-  `compute_all` 1,000 times per number (the current `ci` stage in `score.py` does that).
-  Profile before M3.
-- [ ] **Coverage:** extend `headline_scalars()` with the new numbers (`repeated_share`,
-  phrase share, cross-subject and same-subject Jaccard). Use `.get()` so
-  `test_headline_scalars` still passes.
-- [ ] Run `score.py` end to end on the fixture, then on the M2 sample, then on the full run.
+## Collapse index
 
-### Teammate 4: Report and release
+CCI summarizes three repetition signals after comparison with a shuffled baseline:
 
-- [ ] Implement `report/report.py`: `load_scores`, `profile_table`, `top10_lists` (add
-  phrases), `make_figures` (the four figures) and `build_report`.
-- [ ] Add rows to the Step 5 profile table in the handoff doc: top phrase and share,
-  cross-subject vs. same-subject Jaccard, and adherence rates with the flag.
-- [ ] By mid-hackathon, build the report skeleton from the fixture's score files.
-- [ ] **M4:** fill in the real numbers. Write the method summary crediting Matthews, the
-  scope note (collapse, not creativity), and the findings and limitations.
-- [ ] Send Matthews the nine questions in the handoff doc's Gaps table before presenting
-  this as a replication.
-- [ ] **Before the repo goes public:** move the 20 held-out subjects out of
-  `config/subjects.yaml` into the gitignored `config/subjects_heldout.yaml`.
+| Component | Observed measure | Weight |
+| --- | --- | ---: |
+| Repeated openings | Share of poems whose first three tokens also open a poem from a different prompt | 60% |
+| Rhyme concentration | Share of rhyme-pair occurrences accounted for by the most frequent 10% of distinct pairs | 25% |
+| Recurring phrases | Share of poems containing the most frequent eligible recurring four-word phrase | 15% |
 
-## Setup (Python 3.11+)
+For each component, let `observed` be the measured rate and `baseline` the corresponding rate in the shuffled corpus:
+
+```text
+normalized = max(0, (observed − baseline) / (1 − baseline))
+
+CCI = 100 × (0.60 × normalized_opening
+           + 0.25 × normalized_rhyme
+           + 0.15 × normalized_phrase)
+```
+
+The index ranges from 0 to 100 for component baselines below 1. A component at or below its baseline contributes zero. A lower score indicates less excess repetition under these definitions and weights.
+
+The baseline pools and shuffles each model's body tokens, then refills lines to their original token counts. Titles are shuffled separately. This preserves corpus vocabulary frequencies and line lengths while disrupting word combinations. Default random seed: **42**.
+
+CCI is the composite supplied with the final results snapshot. The current scoring script exports the underlying metric profiles, baseline values, and bootstrap intervals; it does not export CCI. The plotting script reads the supplied CSV contributions. No CCI confidence interval is supplied, and the component intervals should not be treated as one.
+
+## Benchmark design
+
+The prompt set contains **100 subjects × 10 poetic forms**, with one prompt per subject–form pair. Each form has 100 prompts: sonnet, haiku, rhyming couplets, limerick, villanelle, ballad, ode, tanka, free verse, and quatrain. The frozen split contains **800 public prompts and 200 held-out prompts**.
+
+Prompts specify a form and subject without additional style constraints. A shared system prompt requests a title followed by the poem, with no commentary. Prompt provenance and counts are recorded in [the prompt summary](data/prompts/summary.json). Metric computation uses generation rows with `status: ok`.
+
+The six models in the final snapshot cover four open-weight models and two closed-weight comparisons:
+
+| Model | Serving route | Temperature | Top-p |
+| --- | --- | ---: | ---: |
+| Qwen2.5 3B Instruct | Local Ollama, Q4_K_M quantization | 0.7 | 0.8 |
+| Qwen2.5 72B Instruct | OpenRouter | 0.7 | 0.8 |
+| Llama 3.1 8B Instruct | OpenRouter | 0.6 | 0.9 |
+| Llama 3.1 70B Instruct | OpenRouter | 0.6 | 0.9 |
+| GPT-4.1 mini | OpenAI | 1.0 | 1.0 |
+| Gemini 2.5 Flash-Lite | OpenRouter | 1.0 | 0.95 |
+
+[Model configuration](config/models.yaml) records endpoint identifiers, sampling settings, and the local model digest. It also includes a supplemental Claude entry that is absent from the final six-model results. Claude Haiku generated the benchmark prompts.
+
+Beyond the three CCI components, the profiles report word prevalence, title uniqueness, within-form similarity, vocabulary overlap, cross-subject similarity, rhyme-pair diversity, and adherence. Recurring openings, phrases, and titles must occur across different prompt IDs, so bootstrap copies do not create artificial repeats. Phrase filtering excludes sequences made entirely of stopwords or the poem's subject words.
+
+## Quickstart
+
+Use **Python 3.11 or newer**. Run commands from the repository root.
 
 ```bash
-python -m venv .venv
-# Windows:  .venv\Scripts\activate      macOS/Linux:  source .venv/bin/activate
+python3.11 -m venv .venv
+source .venv/bin/activate
+# Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 pytest
 ```
 
-On a fresh checkout, `pytest` passes the shared-code tests and **skips** every test for
-an unimplemented function ("not implemented yet"). When you implement a function, its
-tests start running automatically. Make them pass before you merge.
-
-## Who owns what
-
-| Teammate | Your code | Your config | Your tests |
-| --- | --- | --- | --- |
-| 1 Measures 1–9, including rhyme | `src/collapse/metrics/`, `src/collapse/rhyme/` | — | `tests/test_metrics.py`, the rhyme tests in `test_rhyme_baseline.py` |
-| 2 Models and generation | `src/collapse/generate/` | `config/models.yaml` | `tests/test_parse.py` |
-| 3 Baseline, bootstrap, scoring | `src/collapse/baseline/`, `report/bootstrap.py`, `scripts/score.py` | — | the baseline and bootstrap tests in `test_rhyme_baseline.py` |
-| 4 Report and release | `src/collapse/report/report.py`, `scripts/build_report.py` | `config/subjects.yaml` (held-out move) | — |
-| Prompt pipeline (done, frozen) | `src/collapse/prompts/` | `config/forms.yaml`, `subjects.yaml`, `generators.yaml` | `tests/test_grid.py`, `test_validate.py`, `test_pipeline.py` |
-| Shared | `src/collapse/common/` (everyone) | — | `tests/test_common.py` |
-
-Every stub raises `NotImplementedError` and has a docstring with the exact behaviour
-its tests expect. Signatures follow the handoff doc. If you need to change one that
-another task calls, tell the team.
-
-**Already implemented** (so nobody waits on these):
-
-- `common/`: `schemas.py` (record dataclasses + strict validation), `io.py`
-  (JSONL / JSON / YAML, crash-safe append, `update_json` for merging score sections),
-  `text.py` (`normalize`, `tokenize`, `body_lines`, `content_words`, `STOPWORDS`).
-- `generate/adapters.py`: `ChatClient` for any OpenAI-compatible endpoint (vLLM,
-  Ollama, hosted). Task 1 needs it too. It returns a `Completion(text, finish_reason)`
-  so `classify()` can detect truncation. Task 2 owns it and can harden it.
-- `rhyme/rhyme.py`: `rhyme_parts()` and `rhymes()`, as written in the doc.
-- `metrics/__init__.py`: `compute_all(records)`, which combines Task 3's functions
-  for Task 4's bootstrap.
-- `report/bootstrap.py`: `headline_scalars()`, which defines the key names used in
-  the `baseline` and `ci` sections.
-
-## Pipeline: one command per stage
+Explore the included 60-poem, two-model fixture without model access or API calls:
 
 ```bash
-python scripts/make_prompts.py   --config config --out data/prompts          # Task 1 (--dry-run: no API calls)
-python scripts/run_generation.py --prompts data/fixtures/prompts_sample.jsonl # Task 2 (resumable)
-python scripts/score.py          --generations data/generations --out data/scores  # Tasks 3 + 4
-python scripts/build_report.py   --scores data/scores --out reports/report.md      # Task 4
+python scripts/score.py \
+  --generations data/fixtures/generations_sample.jsonl \
+  --out data/scores/demo \
+  --only metrics rhyme adherence baseline vocab
 ```
 
-`make_prompts.py` is safe to rerun: it checkpoints to `data/prompts/progress.jsonl`, resumes after a crash, and
-freezes the prompt files only when all 1,000 prompts pass the checks. Pairs that keep failing validation
-can be hand-fixed in `data/prompts/overrides.yaml` (`pair_id: prompt text`). Once frozen, it won't
-regenerate without `--force`. Try the generators first with `--limit 10`. Prompts written
-outside the script (e.g. by Claude Code subagents) go in with `scripts/import_prompts.py`,
-which applies the same checks; `make_prompts.py` then freezes them.
+This quickstart omits bootstrap resampling. Add the `ci` stage or omit `--only` to compute intervals as well.
 
-`score.py` runs these stages in order: `metrics`, `rhyme`, `adherence`, `baseline`, `ci`,
-then the cross-model `vocab` pass. Run a subset with `--only`, e.g.
-`--only metrics rhyme adherence` (Task 3) or `--only baseline ci` (Task 4). Stages that
-aren't implemented yet print `skipped` instead of crashing. To develop on the fixture:
-`python scripts/score.py --generations data/fixtures/generations_sample.jsonl --out data/scores`.
+Regenerate all three README graphs from the final CSV:
 
-## Data contracts
+```bash
+python scripts/plot_results.py
+```
 
-Three formats connect the tasks (full spec in the handoff doc). Changing one needs a
-message to all four people **and** a fixture update.
+To use a different compatible results CSV or output directory:
 
-1. **Prompts**: `data/prompts/prompts_{public,heldout}.jsonl` → `schemas.Prompt`
-2. **Generations**: `data/generations/{model}.jsonl` → `schemas.Generation`
-3. **Scores**: `data/scores/{model}.metrics.json`. Task 3 writes
-   `word_share, openings, titles, self_similarity, vocab, phrases, cross_subject, rhyme,
-   adherence`. Task 4 writes `baseline, ci`. The new keys `phrases`, `cross_subject` and
-   `adherence`, and `rhyme` moving to Task 3, are a contract change that needs everyone's
-   sign-off.
+```bash
+python scripts/plot_results.py \
+  --input reports/final_scores.csv \
+  --out reports/figures
+```
 
-**Fixtures** (`data/fixtures/`) are small starter files: `prompts_sample.jsonl` (20
-prompts) and `generations_sample.jsonl` (60 poems: 30 prompts × 2 models, 58 `ok`, one
-truncated, one empty). Prompts q0001–q0020 match the sample prompts; q0021–q0030 reuse
-10 of those subjects in other forms, so each model has 3 poems per form and 10 subjects
-in two forms. `fixture-model-a` writes in a collapsed house style, `fixture-model-b` is
-varied. Planted repeats: the opening "in the hush" (12 poems), the title "The Weight of
-Light" (×2, the only repeated title), light/night rhymes, and the word "light" (top
-word, 29 of 58 poems). Keep the planted repeats.
+The plotting script uses Matplotlib's noninteractive backend and writes PNGs without requiring a desktop session.
 
-## The measures (Task 3)
+## Reproducing generation and scoring
 
-All measures use `ok` rows only and the shared preprocessing in `collapse.common.text`.
+### Small generation run
 
-| Section | File | What it measures |
-| --- | --- | --- |
-| `word_share` | `metrics/words.py` | Share of poems containing each word (stopwords and words under 3 letters removed); top 20 |
-| `openings` | `metrics/openings.py` | First 3 words of each poem; top 10, `top1_share`, and `repeated_share` (share of poems whose opening also opens a poem from a different prompt) |
-| `titles` | `metrics/titles.py` | Normalized titles: `n_titled`, `distinct_per_titled`, top 10 (each `prompt_id` counted once) |
-| `self_similarity` | `metrics/similarity.py` | Mean pairwise Jaccard of content words within each form (2,000 sampled pairs above that) |
-| `vocab` | `metrics/vocab.py` | Top-50 word overlap between models; words over-represented in one model |
-| `phrases` | `metrics/phrases.py` | 4-word sequences recurring across poems from at least 2 different prompts, counted once per poem |
-| `cross_subject` | `metrics/cross_subject.py` | Mean Jaccard between poems on *different* subjects (`mean_jaccard`), each poem's subject words removed; same-subject value for contrast; different-form pairs only |
-| `rhyme` | `rhyme/rhyme.py` | Distinct rhyme pairs (capability), share taken by the top 10% of pairs (`top10pct_share`, use), top 10 pairs, dictionary miss rate; each pair counted once per poem |
-| `adherence` | `metrics/adherence.py` | Did the poem fit its form, and does it name its subject? Reported as a flag |
+Export `OPENAI_API_KEY` for OpenAI models or `OPENROUTER_API_KEY` for OpenRouter models. The runner reads shell environment variables and does not load `.env` files automatically. Hosted generation uses paid API calls. Local Qwen generation requires Ollama serving the model configured in `config/models.yaml`.
 
-**Choices worth knowing**
+Start with two prompts using an explicitly selected model:
 
-- **Rhyme counting:** each line pairs with at most one earlier line: the nearest one,
-  within 4 lines, that rhymes with it. AABB and ABAB give 2 rhymes; a limerick gives 3.
-  Repeating a word is not a rhyme. The CMU Pronouncing Dictionary decides what rhymes.
-  Each distinct pair counts once per poem, so a villanelle's refrain doesn't inflate it.
-- **Phrases:** n-grams made only of stopwords are dropped, and so are n-grams whose
-  content words all come from the poem's own subject (plurals folded), so "frog"
-  repeating across poems about "frogs" doesn't count as collapse.
-- **Cross-subject similarity** tests the study's central claim, that poems converge
-  whatever the prompt asks. If the cross-subject value is close to the same-subject
-  value, the subject barely changes what the model writes. Only pairs in different forms
-  count, on both sides, so two haiku don't look alike just for being haiku. Up to 5,000
-  sampled pairs.
-- **Plurals** are folded the same way everywhere (`common.text.word_variants`): the
-  prompt check, the subject check, the phrase filter and the cross-subject filter.
-- **Copies are not repeats:** repeated openings, phrases and titles count only across
-  different `prompt_id`s, so bootstrap resamples don't invent repeats.
-- **No structural measure:** forms differ by design (haiku vs. sonnet), so line and
-  stanza counts aren't a fair collapse signal.
+```bash
+python scripts/run_generation.py \
+  --models gpt-4.1-mini-2025-04-14 \
+  --prompts data/fixtures/prompts_sample.jsonl \
+  --limit 2 --out data/generations/smoke
+```
 
-**Adherence** is reported next to the profile as a check, since a model that ignores
-the prompt can look varied for the wrong reason.
+### Full benchmark
 
-- **Form check:** line count fits the form (haiku 3, tanka 5, limerick 5, sonnet 14,
-  villanelle 19, quatrain a multiple of 4, couplets even, ballad 8+, ode 6+, free verse
-  3+); haiku and tanka syllables per line within ±1 (lines with words missing from the
-  dictionary are skipped); rhyming forms need at least one rhyme per 4 lines.
-- **Subject check:** the title or body names at least one content word of the subject
-  (plurals folded).
-- **Flag:** `true` when either pass rate is below 0.8.
+Full reproduction requires both frozen prompt files: the public 800-prompt file and the private 200-prompt held-out file. The held-out file and generated poems are excluded from version control. Do not regenerate the frozen prompts to reproduce this snapshot.
 
-**Open issues**
+With both API keys set and Ollama running, validate inputs without API calls:
 
-1. The subject check is too strict: even with plurals folded, it passes 76% of
-   fixture-model-a's poems and 38% of fixture-model-b's, so both get flagged. Good poems
-   allude to their subject instead of naming it. Read `subject_rate` as a lower bound
-   until the team decides how to handle it (lower threshold, informational only, or a
-   non-lexical check).
-2. Bootstrap is slower now that `compute_all` also runs phrases and cross-subject
-   similarity; Task 4 should profile before the full run.
-3. Not yet checked on real output: open 10 poems containing the top word and top phrase
-   from the first real run and confirm the counts.
+```bash
+python scripts/run_generation.py --benchmark --check-only \
+  --models gemini-2.5-flash-lite-openrouter qwen2.5-3b-instruct \
+    gpt-4.1-mini-2025-04-14 llama-3.1-8b-instruct-openrouter \
+    llama-3.1-70b-instruct-openrouter qwen2.5-72b-instruct-openrouter \
+  --prompts data/prompts/prompts_public.jsonl data/prompts/prompts_heldout.jsonl \
+  --out data/generations/full
+```
 
-## Conventions
+Use the same command without `--check-only` and with `--workers 3` to generate poems. Explicit model selection keeps the run aligned with the six-model results. The runner checkpoints each row and resumes saved prompt IDs. Inspect saved failures before retrying: failed rows are also skipped on resume. Benchmark mode requires 1,000 matching prompt IDs and at least 970 `ok` rows per model.
 
-- Every random step takes `seed` (default `collapse.DEFAULT_SEED = 42`).
-- Every script takes `--config` and `--out`.
-- **Never commit** `data/generations/` or `prompts_heldout.jsonl` (already in
-  `.gitignore`), per the original study's release policy. API keys go in environment
-  variables named by `api_key_env` in the configs, never in files.
-- One branch per teammate (`task3-metrics`, `task2-generation`, `task4-baseline`,
-  `task4-report`; see Remaining work). Merge to `main` only with `pytest` passing.
-- 10-minute stand-up at each checkpoint (M0–M4 in the handoff doc).
+Score the generated outputs, including baselines and bootstrap intervals:
+
+```bash
+python scripts/score.py \
+  --generations data/generations/full \
+  --out data/scores/full --B 1000
+```
+
+This computes metric profiles rather than recreating the final CCI CSV. Graph regeneration uses the included snapshot independently of private generation data.
+
+## Project structure
+
+```text
+config/                 Forms, subjects, prompt generators, and model settings
+src/collapse/prompts/   Prompt construction and validation
+src/collapse/generate/  Endpoint adapters, parsing, and resumable generation
+src/collapse/metrics/   Lexical repetition, similarity, and adherence measures
+src/collapse/rhyme/     Pronunciation-based rhyme detection
+src/collapse/baseline/  Shuffled-corpus baseline
+src/collapse/report/    Bootstrap utilities and an unfinished report builder
+scripts/                Generation, scoring, and result-plotting entry points
+data/fixtures/          Small datasets for development and verification
+data/prompts/           Public frozen prompts and provenance summary
+data/scores/full/       Detailed metric profiles for the final six models
+reports/                Final results CSV and README figures
+tests/                  Pipeline and measurement tests
+```
+
+## Limitations
+
+- **Measurement scope.** Lexical repetition captures a specific kind of collapse. It does not assess imagery, meaning, originality, aesthetic value, or reader preference.
+- **Index design.** CCI uses fixed weights and a single shuffled baseline per model. Opening repetition has the largest weight. Small score differences do not establish statistical significance.
+- **Prompt adherence.** A model can appear varied by failing the requested form. Subject-word checks miss synonyms and allusions, so subject adherence is an approximate lower bound.
+- **Serving differences.** Local quantization, model-specific sampling, and hosted provider routing can affect comparisons. OpenRouter identifiers do not pin an underlying provider or weight revision.
+- **Rhyme coverage.** Rhyme detection uses the CMU Pronouncing Dictionary and a four-line lookback. Repeated identical words do not count as rhymes; dictionary gaps and this matching rule limit coverage.
+- **Prompt provenance and access.** Claude Haiku wrote the prompts. The private held-out prompts and raw generated poems are required for independent full-run reproduction.
+
+## Attribution
+
+The benchmark's measurement approach follows Jacob Matthews's poetry-generation study, presented November 10, 2026, in Cornell FREN 3526, as credited in the original project documentation. CCI is the composite used in this project's final results snapshot. This repository measures lexical collapse and should be read as an exploratory benchmark rather than a validated creativity assessment.

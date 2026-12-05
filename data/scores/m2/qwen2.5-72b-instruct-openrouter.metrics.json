@@ -1,0 +1,399 @@
+{
+  "model": "qwen2.5-72b-instruct-openrouter",
+  "n_poems": 20,
+  "word_share": {
+    "top": [
+      {
+        "word": "silent",
+        "share": 0.4
+      },
+      {
+        "word": "dance",
+        "share": 0.35
+      },
+      {
+        "word": "heart",
+        "share": 0.35
+      },
+      {
+        "word": "ancient",
+        "share": 0.3
+      },
+      {
+        "word": "dreams",
+        "share": 0.3
+      },
+      {
+        "word": "beneath",
+        "share": 0.25
+      },
+      {
+        "word": "day",
+        "share": 0.25
+      },
+      {
+        "word": "every",
+        "share": 0.25
+      },
+      {
+        "word": "light",
+        "share": 0.25
+      },
+      {
+        "word": "sea",
+        "share": 0.25
+      },
+      {
+        "word": "song",
+        "share": 0.25
+      },
+      {
+        "word": "yet",
+        "share": 0.25
+      },
+      {
+        "word": "deep",
+        "share": 0.2
+      },
+      {
+        "word": "distant",
+        "share": 0.2
+      },
+      {
+        "word": "eyes",
+        "share": 0.2
+      },
+      {
+        "word": "gentle",
+        "share": 0.2
+      },
+      {
+        "word": "hearts",
+        "share": 0.2
+      },
+      {
+        "word": "like",
+        "share": 0.2
+      },
+      {
+        "word": "night",
+        "share": 0.2
+      },
+      {
+        "word": "secrets",
+        "share": 0.2
+      }
+    ]
+  },
+  "openings": {
+    "top": [
+      {
+        "opening": "in the quiet",
+        "share": 0.1
+      },
+      {
+        "opening": "whispers of the",
+        "share": 0.1
+      },
+      {
+        "opening": "beneath the ancient",
+        "share": 0.05
+      },
+      {
+        "opening": "beneath the moon's",
+        "share": 0.05
+      },
+      {
+        "opening": "beneath the weight",
+        "share": 0.05
+      },
+      {
+        "opening": "black and white",
+        "share": 0.05
+      },
+      {
+        "opening": "echoes in the",
+        "share": 0.05
+      },
+      {
+        "opening": "grazing under the",
+        "share": 0.05
+      },
+      {
+        "opening": "in a cup",
+        "share": 0.05
+      },
+      {
+        "opening": "in the hallowed",
+        "share": 0.05
+      }
+    ],
+    "top1_share": 0.1,
+    "repeated_share": 0.2
+  },
+  "titles": {
+    "n_titled": 20,
+    "distinct_per_titled": 1.0,
+    "top": [
+      {
+        "title": "a barber's dilemma",
+        "count": 1
+      },
+      {
+        "title": "balloons",
+        "count": 1
+      },
+      {
+        "title": "cactus in the sun",
+        "count": 1
+      },
+      {
+        "title": "cows in the meadow",
+        "count": 1
+      },
+      {
+        "title": "dogs of all sizes",
+        "count": 1
+      },
+      {
+        "title": "europe a tapestry of time",
+        "count": 1
+      },
+      {
+        "title": "frog's lullaby",
+        "count": 1
+      },
+      {
+        "title": "justice the scales",
+        "count": 1
+      },
+      {
+        "title": "morning's dark elixir",
+        "count": 1
+      },
+      {
+        "title": "motherhood",
+        "count": 1
+      }
+    ]
+  },
+  "self_similarity": {
+    "by_form": {
+      "ballad": 0.052980132450331126,
+      "free verse": 0.03773584905660377,
+      "haiku": 0.0,
+      "limerick": 0.0,
+      "ode": 0.04580152671755725,
+      "quatrain": 0.0,
+      "rhyming couplets": 0.0,
+      "sonnet": 0.032520325203252036,
+      "tanka": 0.03333333333333333,
+      "villanelle": 0.041666666666666664
+    }
+  },
+  "phrases": {
+    "n": 4,
+    "top": [
+      {
+        "phrase": "a testament to the",
+        "share": 0.1
+      },
+      {
+        "phrase": "as old as the",
+        "share": 0.1
+      },
+      {
+        "phrase": "for in the heart",
+        "share": 0.1
+      },
+      {
+        "phrase": "in the heart of",
+        "share": 0.1
+      },
+      {
+        "phrase": "the heart of the",
+        "share": 0.1
+      }
+    ],
+    "top_mean_share": 0.1
+  },
+  "cross_subject": {
+    "mean_jaccard": 0.019578709453613622,
+    "same_subject_mean_jaccard": null,
+    "n_pairs": 180
+  },
+  "rhyme": {
+    "capability_pairs": 58,
+    "top10pct_share": 0.13333333333333333,
+    "top_pairs": [
+      [
+        "anew",
+        "hue",
+        2
+      ],
+      [
+        "blue",
+        "crew",
+        2
+      ],
+      [
+        "abide",
+        "subside",
+        1
+      ],
+      [
+        "again",
+        "pain",
+        1
+      ],
+      [
+        "anew",
+        "drew",
+        1
+      ],
+      [
+        "away",
+        "day",
+        1
+      ],
+      [
+        "belong",
+        "song",
+        1
+      ],
+      [
+        "bloom",
+        "zoom",
+        1
+      ],
+      [
+        "blur",
+        "spur",
+        1
+      ],
+      [
+        "bold",
+        "untold",
+        1
+      ]
+    ],
+    "oov_rate": 0.006756756756756757
+  },
+  "adherence": {
+    "form_rate": 0.95,
+    "subject_rate": 0.7,
+    "form_by_form": {
+      "ballad": 1.0,
+      "free verse": 1.0,
+      "haiku": 1.0,
+      "limerick": 1.0,
+      "ode": 1.0,
+      "quatrain": 1.0,
+      "rhyming couplets": 1.0,
+      "sonnet": 1.0,
+      "tanka": 0.5,
+      "villanelle": 1.0
+    },
+    "threshold": 0.8,
+    "flag": true
+  },
+  "baseline": {
+    "word_share_top1": 0.45,
+    "opening_top1_share": 0.05,
+    "opening_repeated_share": 0.0,
+    "distinct_per_titled": 1.0,
+    "self_sim_ballad": 0.04864864864864865,
+    "self_sim_free verse": 0.0380952380952381,
+    "self_sim_haiku": 0.0,
+    "self_sim_limerick": 0.0,
+    "self_sim_ode": 0.044444444444444446,
+    "self_sim_quatrain": 0.0,
+    "self_sim_rhyming couplets": 0.019801980198019802,
+    "self_sim_sonnet": 0.059322033898305086,
+    "self_sim_tanka": 0.041666666666666664,
+    "self_sim_villanelle": 0.044585987261146494,
+    "phrase_top1_share": 0.0,
+    "cross_subject_jaccard": 0.025061842135570847,
+    "rhyme_top10pct_share": 0.25
+  },
+  "ci": {
+    "word_share_top1": [
+      0.35,
+      0.6
+    ],
+    "opening_top1_share": [
+      0.1,
+      0.25
+    ],
+    "opening_repeated_share": [
+      0.0,
+      0.4
+    ],
+    "distinct_per_titled": [
+      1.0,
+      1.0
+    ],
+    "self_sim_free verse": [
+      0.03773584905660377,
+      0.03773584905660377
+    ],
+    "self_sim_limerick": [
+      0.0,
+      0.0
+    ],
+    "self_sim_ode": [
+      0.04580152671755725,
+      0.04580152671755725
+    ],
+    "phrase_top1_share": [
+      0.0,
+      0.3
+    ],
+    "cross_subject_jaccard": [
+      0.011888305980962608,
+      0.030276509387818597
+    ],
+    "rhyme_top10pct_share": [
+      0.13333333333333333,
+      0.2982521602513747
+    ],
+    "self_sim_ballad": [
+      0.052980132450331126,
+      0.052980132450331126
+    ],
+    "self_sim_quatrain": [
+      0.0,
+      0.0
+    ],
+    "self_sim_sonnet": [
+      0.032520325203252036,
+      0.032520325203252036
+    ],
+    "self_sim_villanelle": [
+      0.041666666666666664,
+      0.041666666666666664
+    ],
+    "self_sim_haiku": [
+      0.0,
+      0.0
+    ],
+    "self_sim_rhyming couplets": [
+      0.0,
+      0.0
+    ],
+    "self_sim_tanka": [
+      0.03333333333333333,
+      0.03333333333333333
+    ]
+  },
+  "vocab": {
+    "top50_overlap": {
+      "claude-haiku-4.5-openrouter": 0.26582278481012656,
+      "gemini-2.5-flash-lite-openrouter": 0.16279069767441862,
+      "gpt-4.1-mini-2025-04-14": 0.2987012987012987,
+      "llama-3.1-8b-instruct-openrouter": 0.17647058823529413,
+      "qwen2.5-3b-instruct": 0.20481927710843373
+    },
+    "overrepresented": []
+  }
+}

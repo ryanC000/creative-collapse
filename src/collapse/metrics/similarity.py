@@ -24,20 +24,23 @@ def jaccard(a: set[str], b: set[str]) -> float:
 def self_similarity_by_form(records: list[dict], seed: int = DEFAULT_SEED) -> dict[str, float]:
     """Mean pairwise Jaccard of content-word sets (text.content_words) within each form.
 
-    Forms with fewer than 2 poems are omitted. Use all pairs when there are at most
-    MAX_PAIRS, otherwise sample MAX_PAIRS pairs with `seed`. Each form gets its own RNG
-    (seeded from `seed` and the form name), so one form's result doesn't depend on others.
+    Only pairs with different prompt_ids count, so bootstrap copies of a poem aren't paired
+    with themselves (a copy has Jaccard 1). Forms with no such pair are omitted. Use all
+    pairs when there are at most MAX_PAIRS, otherwise sample MAX_PAIRS pairs with `seed`.
+    Each form gets its own RNG (seeded from `seed` and the form name), so one form's result
+    doesn't depend on others.
     """
-    by_form: dict[str, list[set[str]]] = defaultdict(list)
+    by_form: dict[str, list[tuple[str, set[str]]]] = defaultdict(list)
     for r in records:
-        by_form[r["form"]].append(set(content_words(r["poem"])))
+        by_form[r["form"]].append((r["prompt_id"], set(content_words(r["poem"]))))
 
     out: dict[str, float] = {}
     for form in sorted(by_form):
-        sets = by_form[form]
-        if len(sets) < 2:
+        ids = [pid for pid, _ in by_form[form]]
+        sets = [ws for _, ws in by_form[form]]
+        pairs = [(i, j) for i, j in combinations(range(len(sets)), 2) if ids[i] != ids[j]]
+        if not pairs:
             continue
-        pairs = list(combinations(range(len(sets)), 2))
         if len(pairs) > MAX_PAIRS:
             pairs = random.Random(f"{seed}:{form}").sample(pairs, MAX_PAIRS)
         out[form] = sum(jaccard(sets[i], sets[j]) for i, j in pairs) / len(pairs)

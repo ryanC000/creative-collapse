@@ -1,0 +1,379 @@
+{
+  "model": "fixture-model-b",
+  "n_poems": 29,
+  "word_share": {
+    "top": [
+      {
+        "word": "one",
+        "share": 0.3103448275862069
+      },
+      {
+        "word": "like",
+        "share": 0.2413793103448276
+      },
+      {
+        "word": "every",
+        "share": 0.1724137931034483
+      },
+      {
+        "word": "half",
+        "share": 0.1724137931034483
+      },
+      {
+        "word": "old",
+        "share": 0.1724137931034483
+      },
+      {
+        "word": "past",
+        "share": 0.1724137931034483
+      },
+      {
+        "word": "coffee",
+        "share": 0.13793103448275862
+      },
+      {
+        "word": "could",
+        "share": 0.13793103448275862
+      },
+      {
+        "word": "line",
+        "share": 0.13793103448275862
+      },
+      {
+        "word": "little",
+        "share": 0.13793103448275862
+      },
+      {
+        "word": "never",
+        "share": 0.13793103448275862
+      },
+      {
+        "word": "three",
+        "share": 0.13793103448275862
+      },
+      {
+        "word": "year",
+        "share": 0.13793103448275862
+      },
+      {
+        "word": "back",
+        "share": 0.10344827586206896
+      },
+      {
+        "word": "came",
+        "share": 0.10344827586206896
+      },
+      {
+        "word": "cars",
+        "share": 0.10344827586206896
+      },
+      {
+        "word": "farmer's",
+        "share": 0.10344827586206896
+      },
+      {
+        "word": "gray",
+        "share": 0.10344827586206896
+      },
+      {
+        "word": "hear",
+        "share": 0.10344827586206896
+      },
+      {
+        "word": "hundred",
+        "share": 0.10344827586206896
+      }
+    ]
+  },
+  "openings": {
+    "top": [
+      {
+        "opening": "a barber named",
+        "share": 0.034482758620689655
+      },
+      {
+        "opening": "a pig at",
+        "share": 0.034482758620689655
+      },
+      {
+        "opening": "at five a",
+        "share": 0.034482758620689655
+      },
+      {
+        "opening": "big ned the",
+        "share": 0.034482758620689655
+      },
+      {
+        "opening": "i bought a",
+        "share": 0.034482758620689655
+      },
+      {
+        "opening": "little glass tower",
+        "share": 0.034482758620689655
+      },
+      {
+        "opening": "mouthguard tape the",
+        "share": 0.034482758620689655
+      },
+      {
+        "opening": "my brother capsized",
+        "share": 0.034482758620689655
+      },
+      {
+        "opening": "my cactus has",
+        "share": 0.034482758620689655
+      },
+      {
+        "opening": "my grandmother shared",
+        "share": 0.034482758620689655
+      }
+    ],
+    "top1_share": 0.034482758620689655,
+    "repeated_share": 0.0
+  },
+  "titles": {
+    "n_titled": 28,
+    "distinct_per_titled": 1.0,
+    "top": [
+      {
+        "title": "biscuit",
+        "count": 1
+      },
+      {
+        "title": "bullfrog chorus",
+        "count": 1
+      },
+      {
+        "title": "clip job",
+        "count": 1
+      },
+      {
+        "title": "dinghy",
+        "count": 1
+      },
+      {
+        "title": "freight yard",
+        "count": 1
+      },
+      {
+        "title": "hammer and tongs",
+        "count": 1
+      },
+      {
+        "title": "hog wash",
+        "count": 1
+      },
+      {
+        "title": "holsteins",
+        "count": 1
+      },
+      {
+        "title": "hot air",
+        "count": 1
+      },
+      {
+        "title": "interrail",
+        "count": 1
+      }
+    ]
+  },
+  "self_similarity": {
+    "by_form": {
+      "ballad": 0.006172839506172839,
+      "free verse": 0.024333759046402725,
+      "haiku": 0.0,
+      "limerick": 0.010416666666666666,
+      "ode": 0.019109820996613448,
+      "quatrain": 0.0,
+      "rhyming couplets": 0.0,
+      "sonnet": 0.022701149425287354,
+      "tanka": 0.0,
+      "villanelle": 0.02972129397567994
+    }
+  },
+  "phrases": {
+    "n": 4,
+    "top": [],
+    "top_mean_share": 0.0
+  },
+  "cross_subject": {
+    "mean_jaccard": 0.00928453029263557,
+    "same_subject_mean_jaccard": 0.025486152378118236,
+    "n_pairs": 368
+  },
+  "rhyme": {
+    "capability_pairs": 95,
+    "top10pct_share": 0.11458333333333333,
+    "top_pairs": [
+      [
+        "again",
+        "rain",
+        2
+      ],
+      [
+        "about",
+        "out",
+        1
+      ],
+      [
+        "advice",
+        "spice",
+        1
+      ],
+      [
+        "advice",
+        "twice",
+        1
+      ],
+      [
+        "again",
+        "plain",
+        1
+      ],
+      [
+        "again",
+        "then",
+        1
+      ],
+      [
+        "air",
+        "flare",
+        1
+      ],
+      [
+        "alive",
+        "drive",
+        1
+      ],
+      [
+        "all",
+        "call",
+        1
+      ],
+      [
+        "all",
+        "fall",
+        1
+      ]
+    ],
+    "oov_rate": 0.0
+  },
+  "adherence": {
+    "form_rate": 1.0,
+    "subject_rate": 0.3793103448275862,
+    "form_by_form": {
+      "ballad": 1.0,
+      "free verse": 1.0,
+      "haiku": 1.0,
+      "limerick": 1.0,
+      "ode": 1.0,
+      "quatrain": 1.0,
+      "rhyming couplets": 1.0,
+      "sonnet": 1.0,
+      "tanka": 1.0,
+      "villanelle": 1.0
+    },
+    "threshold": 0.8,
+    "flag": true
+  },
+  "baseline": {
+    "word_share_top1": 0.3448275862068966,
+    "opening_top1_share": 0.034482758620689655,
+    "opening_repeated_share": 0.0,
+    "distinct_per_titled": 1.0,
+    "self_sim_ballad": 0.013605442176870748,
+    "self_sim_free verse": 0.012121212121212121,
+    "self_sim_haiku": 0.0196078431372549,
+    "self_sim_limerick": 0.00980392156862745,
+    "self_sim_ode": 0.024977895667550837,
+    "self_sim_quatrain": 0.0,
+    "self_sim_rhyming couplets": 0.008333333333333333,
+    "self_sim_sonnet": 0.016539092400218697,
+    "self_sim_tanka": 0.0,
+    "self_sim_villanelle": 0.042429269723363666,
+    "phrase_top1_share": 0.0,
+    "cross_subject_jaccard": 0.015439879395110842,
+    "same_subject_jaccard": 0.014430085078799889,
+    "rhyme_top10pct_share": 0.3333333333333333
+  },
+  "ci": {
+    "word_share_top1": [
+      0.2413793103448276,
+      0.4827586206896552
+    ],
+    "opening_top1_share": [
+      0.06896551724137931,
+      0.1724137931034483
+    ],
+    "opening_repeated_share": [
+      0.0,
+      0.0
+    ],
+    "distinct_per_titled": [
+      1.0,
+      1.0
+    ],
+    "self_sim_ballad": [
+      0.0,
+      0.018518518518518517
+    ],
+    "self_sim_haiku": [
+      0.0,
+      0.0
+    ],
+    "self_sim_limerick": [
+      0.0,
+      0.03125
+    ],
+    "self_sim_ode": [
+      0.0,
+      0.038461538461538464
+    ],
+    "self_sim_rhyming couplets": [
+      0.0,
+      0.0
+    ],
+    "self_sim_sonnet": [
+      0.008620689655172414,
+      0.034482758620689655
+    ],
+    "self_sim_villanelle": [
+      0.018518518518518517,
+      0.043859649122807015
+    ],
+    "phrase_top1_share": [
+      0.0,
+      0.0
+    ],
+    "cross_subject_jaccard": [
+      0.00591107990272475,
+      0.013828308441113399
+    ],
+    "same_subject_jaccard": [
+      0.0,
+      0.051043865449228835
+    ],
+    "rhyme_top10pct_share": [
+      0.1332967032967033,
+      0.27694444444444444
+    ],
+    "self_sim_quatrain": [
+      0.0,
+      0.0
+    ],
+    "self_sim_tanka": [
+      0.0,
+      0.0
+    ],
+    "self_sim_free verse": [
+      0.018518518518518517,
+      0.034482758620689655
+    ]
+  },
+  "vocab": {
+    "top50_overlap": {
+      "fixture-model-a": 0.08695652173913043
+    },
+    "overrepresented": []
+  }
+}

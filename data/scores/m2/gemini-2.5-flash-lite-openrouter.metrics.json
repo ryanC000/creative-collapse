@@ -1,0 +1,378 @@
+{
+  "model": "gemini-2.5-flash-lite-openrouter",
+  "n_poems": 20,
+  "word_share": {
+    "top": [
+      {
+        "word": "world",
+        "share": 0.35
+      },
+      {
+        "word": "within",
+        "share": 0.3
+      },
+      {
+        "word": "dark",
+        "share": 0.25
+      },
+      {
+        "word": "leap",
+        "share": 0.25
+      },
+      {
+        "word": "like",
+        "share": 0.25
+      },
+      {
+        "word": "power",
+        "share": 0.25
+      },
+      {
+        "word": "though",
+        "share": 0.25
+      },
+      {
+        "word": "air",
+        "share": 0.2
+      },
+      {
+        "word": "ancient",
+        "share": 0.2
+      },
+      {
+        "word": "away",
+        "share": 0.2
+      },
+      {
+        "word": "beneath",
+        "share": 0.2
+      },
+      {
+        "word": "dreams",
+        "share": 0.2
+      },
+      {
+        "word": "every",
+        "share": 0.2
+      },
+      {
+        "word": "eyes",
+        "share": 0.2
+      },
+      {
+        "word": "friend",
+        "share": 0.2
+      },
+      {
+        "word": "gentle",
+        "share": 0.2
+      },
+      {
+        "word": "grace",
+        "share": 0.2
+      },
+      {
+        "word": "grand",
+        "share": 0.2
+      },
+      {
+        "word": "heart",
+        "share": 0.2
+      },
+      {
+        "word": "sun",
+        "share": 0.2
+      }
+    ]
+  },
+  "openings": {
+    "top": [
+      {
+        "opening": "a barber named",
+        "share": 0.05
+      },
+      {
+        "opening": "a box on",
+        "share": 0.05
+      },
+      {
+        "opening": "a dark elixir",
+        "share": 0.05
+      },
+      {
+        "opening": "a painted globe",
+        "share": 0.05
+      },
+      {
+        "opening": "a square of",
+        "share": 0.05
+      },
+      {
+        "opening": "a wagging tail",
+        "share": 0.05
+      },
+      {
+        "opening": "o crystalline essence",
+        "share": 0.05
+      },
+      {
+        "opening": "oh metal birds",
+        "share": 0.05
+      },
+      {
+        "opening": "sharp needles guard",
+        "share": 0.05
+      },
+      {
+        "opening": "the anchor's up",
+        "share": 0.05
+      }
+    ],
+    "top1_share": 0.05,
+    "repeated_share": 0.0
+  },
+  "titles": {
+    "n_titled": 20,
+    "distinct_per_titled": 1.0,
+    "top": [
+      {
+        "title": "a dog's delight",
+        "count": 1
+      },
+      {
+        "title": "ascension",
+        "count": 1
+      },
+      {
+        "title": "field bloom",
+        "count": 1
+      },
+      {
+        "title": "green desert bloom",
+        "count": 1
+      },
+      {
+        "title": "iron veins of steel",
+        "count": 1
+      },
+      {
+        "title": "morning's embrace",
+        "count": 1
+      },
+      {
+        "title": "ocean's little gifts",
+        "count": 1
+      },
+      {
+        "title": "ode to salt",
+        "count": 1
+      },
+      {
+        "title": "ode to the sky sailing giants",
+        "count": 1
+      },
+      {
+        "title": "the anvil's song",
+        "count": 1
+      }
+    ]
+  },
+  "self_similarity": {
+    "by_form": {
+      "ballad": 0.056179775280898875,
+      "free verse": 0.018518518518518517,
+      "haiku": 0.0,
+      "limerick": 0.029411764705882353,
+      "ode": 0.035211267605633804,
+      "quatrain": 0.03125,
+      "rhyming couplets": 0.009259259259259259,
+      "sonnet": 0.01652892561983471,
+      "tanka": 0.037037037037037035,
+      "villanelle": 0.017241379310344827
+    }
+  },
+  "phrases": {
+    "n": 4,
+    "top": [],
+    "top_mean_share": 0.0
+  },
+  "cross_subject": {
+    "mean_jaccard": 0.015554781859952824,
+    "same_subject_mean_jaccard": null,
+    "n_pairs": 180
+  },
+  "rhyme": {
+    "capability_pairs": 86,
+    "top10pct_share": 0.17204301075268819,
+    "top_pairs": [
+      [
+        "away",
+        "day",
+        2
+      ],
+      [
+        "blow",
+        "go",
+        2
+      ],
+      [
+        "command",
+        "grand",
+        2
+      ],
+      [
+        "dream",
+        "gleam",
+        2
+      ],
+      [
+        "end",
+        "friend",
+        2
+      ],
+      [
+        "found",
+        "sound",
+        2
+      ],
+      [
+        "true",
+        "view",
+        2
+      ],
+      [
+        "absurd",
+        "word",
+        1
+      ],
+      [
+        "advance",
+        "dance",
+        1
+      ],
+      [
+        "air",
+        "care",
+        1
+      ]
+    ],
+    "oov_rate": 0.0
+  },
+  "adherence": {
+    "form_rate": 0.9,
+    "subject_rate": 0.2,
+    "form_by_form": {
+      "ballad": 1.0,
+      "free verse": 1.0,
+      "haiku": 0.0,
+      "limerick": 1.0,
+      "ode": 1.0,
+      "quatrain": 1.0,
+      "rhyming couplets": 1.0,
+      "sonnet": 1.0,
+      "tanka": 1.0,
+      "villanelle": 1.0
+    },
+    "threshold": 0.8,
+    "flag": true
+  },
+  "baseline": {
+    "word_share_top1": 0.45,
+    "opening_top1_share": 0.05,
+    "opening_repeated_share": 0.0,
+    "distinct_per_titled": 1.0,
+    "self_sim_ballad": 0.02717391304347826,
+    "self_sim_free verse": 0.027522935779816515,
+    "self_sim_haiku": 0.0,
+    "self_sim_limerick": 0.0,
+    "self_sim_ode": 0.03676470588235294,
+    "self_sim_quatrain": 0.0,
+    "self_sim_rhyming couplets": 0.009174311926605505,
+    "self_sim_sonnet": 0.015503875968992248,
+    "self_sim_tanka": 0.0,
+    "self_sim_villanelle": 0.024844720496894408,
+    "phrase_top1_share": 0.0,
+    "cross_subject_jaccard": 0.020412762804502584,
+    "rhyme_top10pct_share": 0.2
+  },
+  "ci": {
+    "word_share_top1": [
+      0.3,
+      0.6
+    ],
+    "opening_top1_share": [
+      0.1,
+      0.25
+    ],
+    "opening_repeated_share": [
+      0.0,
+      0.0
+    ],
+    "distinct_per_titled": [
+      1.0,
+      1.0
+    ],
+    "self_sim_free verse": [
+      0.018518518518518517,
+      0.018518518518518517
+    ],
+    "self_sim_limerick": [
+      0.02941176470588235,
+      0.029411764705882356
+    ],
+    "self_sim_ode": [
+      0.035211267605633804,
+      0.035211267605633804
+    ],
+    "phrase_top1_share": [
+      0.0,
+      0.0
+    ],
+    "cross_subject_jaccard": [
+      0.00902479571084673,
+      0.02286255379631138
+    ],
+    "rhyme_top10pct_share": [
+      0.13697073474470733,
+      0.2787066055930569
+    ],
+    "self_sim_ballad": [
+      0.056179775280898875,
+      0.05617977528089888
+    ],
+    "self_sim_quatrain": [
+      0.03125,
+      0.03125
+    ],
+    "self_sim_sonnet": [
+      0.01652892561983471,
+      0.01652892561983471
+    ],
+    "self_sim_villanelle": [
+      0.017241379310344827,
+      0.01724137931034483
+    ],
+    "self_sim_haiku": [
+      0.0,
+      0.0
+    ],
+    "self_sim_rhyming couplets": [
+      0.009259259259259259,
+      0.009259259259259259
+    ],
+    "self_sim_tanka": [
+      0.037037037037037035,
+      0.037037037037037035
+    ]
+  },
+  "vocab": {
+    "top50_overlap": {
+      "claude-haiku-4.5-openrouter": 0.14942528735632185,
+      "gpt-4.1-mini-2025-04-14": 0.17647058823529413,
+      "llama-3.1-8b-instruct-openrouter": 0.14942528735632185,
+      "qwen2.5-3b-instruct": 0.13636363636363635,
+      "qwen2.5-72b-instruct-openrouter": 0.16279069767441862
+    },
+    "overrepresented": []
+  }
+}

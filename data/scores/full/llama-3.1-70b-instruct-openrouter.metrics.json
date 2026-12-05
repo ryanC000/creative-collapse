@@ -1,0 +1,485 @@
+{
+  "model": "llama-3.1-70b-instruct-openrouter",
+  "n_poems": 1000,
+  "word_share": {
+    "top": [
+      {
+        "word": "night",
+        "share": 0.232
+      },
+      {
+        "word": "gentle",
+        "share": 0.227
+      },
+      {
+        "word": "dance",
+        "share": 0.186
+      },
+      {
+        "word": "bright",
+        "share": 0.178
+      },
+      {
+        "word": "day",
+        "share": 0.174
+      },
+      {
+        "word": "heart",
+        "share": 0.174
+      },
+      {
+        "word": "light",
+        "share": 0.174
+      },
+      {
+        "word": "world",
+        "share": 0.166
+      },
+      {
+        "word": "might",
+        "share": 0.144
+      },
+      {
+        "word": "fine",
+        "share": 0.133
+      },
+      {
+        "word": "delight",
+        "share": 0.132
+      },
+      {
+        "word": "like",
+        "share": 0.126
+      },
+      {
+        "word": "eyes",
+        "share": 0.125
+      },
+      {
+        "word": "beauty",
+        "share": 0.12
+      },
+      {
+        "word": "love",
+        "share": 0.12
+      },
+      {
+        "word": "air",
+        "share": 0.118
+      },
+      {
+        "word": "every",
+        "share": 0.116
+      },
+      {
+        "word": "symphony",
+        "share": 0.115
+      },
+      {
+        "word": "sound",
+        "share": 0.112
+      },
+      {
+        "word": "echoes",
+        "share": 0.11
+      }
+    ]
+  },
+  "openings": {
+    "top": [
+      {
+        "opening": "there once was",
+        "share": 0.082
+      },
+      {
+        "opening": "in twilight's hush",
+        "share": 0.049
+      },
+      {
+        "opening": "there once were",
+        "share": 0.015
+      },
+      {
+        "opening": "in fields of",
+        "share": 0.01
+      },
+      {
+        "opening": "in hallowed halls",
+        "share": 0.008
+      },
+      {
+        "opening": "in halls of",
+        "share": 0.007
+      },
+      {
+        "opening": "fresh from the",
+        "share": 0.006
+      },
+      {
+        "opening": "softly falls the",
+        "share": 0.006
+      },
+      {
+        "opening": "in darkest depths",
+        "share": 0.005
+      },
+      {
+        "opening": "in days of",
+        "share": 0.005
+      }
+    ],
+    "top1_share": 0.082,
+    "repeated_share": 0.409
+  },
+  "titles": {
+    "n_titled": 990,
+    "distinct_per_titled": 0.8363636363636363,
+    "top": [
+      {
+        "title": "the beautiful game",
+        "count": 6
+      },
+      {
+        "title": "majestic steeds",
+        "count": 5
+      },
+      {
+        "title": "rebel's ride",
+        "count": 5
+      },
+      {
+        "title": "sole mates",
+        "count": 5
+      },
+      {
+        "title": "strings of fate",
+        "count": 5
+      },
+      {
+        "title": "black gold",
+        "count": 4
+      },
+      {
+        "title": "dark depths",
+        "count": 4
+      },
+      {
+        "title": "freshly baked delight",
+        "count": 4
+      },
+      {
+        "title": "savannah sunset",
+        "count": 4
+      },
+      {
+        "title": "slithering shadows",
+        "count": 4
+      }
+    ]
+  },
+  "self_similarity": {
+    "by_form": {
+      "ballad": 0.03788054898446986,
+      "free verse": 0.021624154771339374,
+      "haiku": 0.020507941563940157,
+      "limerick": 0.06536114026192039,
+      "ode": 0.03818804616923158,
+      "quatrain": 0.010662038636741937,
+      "rhyming couplets": 0.02384221521300382,
+      "sonnet": 0.032892183488498795,
+      "tanka": 0.021609846406328598,
+      "villanelle": 0.021024314484804053
+    }
+  },
+  "phrases": {
+    "n": 4,
+    "top": [
+      {
+        "phrase": "in twilight's hush where",
+        "share": 0.049
+      },
+      {
+        "phrase": "twilight's hush where shadows",
+        "share": 0.04
+      },
+      {
+        "phrase": "hush where shadows play",
+        "share": 0.03
+      },
+      {
+        "phrase": "a work of art",
+        "share": 0.027
+      },
+      {
+        "phrase": "a world of wonder",
+        "share": 0.02
+      },
+      {
+        "phrase": "a testament to the",
+        "share": 0.019
+      },
+      {
+        "phrase": "the dark of night",
+        "share": 0.017
+      },
+      {
+        "phrase": "with great care and",
+        "share": 0.016
+      },
+      {
+        "phrase": "in the dark of",
+        "share": 0.013
+      },
+      {
+        "phrase": "a soothing sound as",
+        "share": 0.012
+      },
+      {
+        "phrase": "where shadows play the",
+        "share": 0.012
+      },
+      {
+        "phrase": "a beacon in the",
+        "share": 0.011
+      },
+      {
+        "phrase": "where shadows play a",
+        "share": 0.011
+      },
+      {
+        "phrase": "with great zest and",
+        "share": 0.011
+      },
+      {
+        "phrase": "work of art a",
+        "share": 0.011
+      },
+      {
+        "phrase": "a labor of love",
+        "share": 0.01
+      },
+      {
+        "phrase": "a story's told of",
+        "share": 0.01
+      },
+      {
+        "phrase": "a wondrous sight the",
+        "share": 0.01
+      },
+      {
+        "phrase": "the wind whispers secrets",
+        "share": 0.01
+      },
+      {
+        "phrase": "through day and night",
+        "share": 0.01
+      }
+    ],
+    "top_mean_share": 0.017450000000000004
+  },
+  "cross_subject": {
+    "mean_jaccard": 0.014745990150988226,
+    "same_subject_mean_jaccard": 0.07363854745495949,
+    "n_pairs": 5000
+  },
+  "rhyme": {
+    "capability_pairs": 1397,
+    "top10pct_share": 0.4386292834890966,
+    "top_pairs": [
+      [
+        "divine",
+        "fine",
+        47
+      ],
+      [
+        "bright",
+        "night",
+        42
+      ],
+      [
+        "might",
+        "night",
+        37
+      ],
+      [
+        "day",
+        "play",
+        33
+      ],
+      [
+        "bright",
+        "light",
+        31
+      ],
+      [
+        "light",
+        "night",
+        31
+      ],
+      [
+        "play",
+        "sway",
+        30
+      ],
+      [
+        "day",
+        "sway",
+        22
+      ],
+      [
+        "might",
+        "sight",
+        22
+      ],
+      [
+        "art",
+        "heart",
+        21
+      ]
+    ],
+    "oov_rate": 0.003129890453834116
+  },
+  "adherence": {
+    "form_rate": 0.855,
+    "subject_rate": 0.354,
+    "form_by_form": {
+      "ballad": 1.0,
+      "free verse": 1.0,
+      "haiku": 0.96,
+      "limerick": 1.0,
+      "ode": 1.0,
+      "quatrain": 1.0,
+      "rhyming couplets": 1.0,
+      "sonnet": 0.99,
+      "tanka": 0.6,
+      "villanelle": 0.0
+    },
+    "threshold": 0.8,
+    "flag": true
+  },
+  "baseline": {
+    "word_share_top1": 0.231,
+    "opening_top1_share": 0.001,
+    "opening_repeated_share": 0.0,
+    "distinct_per_titled": 0.9838383838383838,
+    "self_sim_ballad": 0.03456873100055803,
+    "self_sim_free verse": 0.021483060595973415,
+    "self_sim_haiku": 0.003536049386629879,
+    "self_sim_limerick": 0.010280026839529556,
+    "self_sim_ode": 0.03372623549798625,
+    "self_sim_quatrain": 0.008932361755303316,
+    "self_sim_rhyming couplets": 0.016825279723261657,
+    "self_sim_sonnet": 0.03280546486516658,
+    "self_sim_tanka": 0.006206013764279407,
+    "self_sim_villanelle": 0.030497751368390825,
+    "phrase_top1_share": 0.002,
+    "cross_subject_jaccard": 0.015713805889176747,
+    "same_subject_jaccard": 0.015523161196656848,
+    "rhyme_top10pct_share": 0.3392857142857143
+  },
+  "ci": {
+    "word_share_top1": [
+      0.21100000000000002,
+      0.254
+    ],
+    "opening_top1_share": [
+      0.065,
+      0.099
+    ],
+    "opening_repeated_share": [
+      0.374,
+      0.446025
+    ],
+    "distinct_per_titled": [
+      0.8187416826195797,
+      0.8532605387726614
+    ],
+    "self_sim_ballad": [
+      0.034479133307295524,
+      0.04136045085441668
+    ],
+    "self_sim_free verse": [
+      0.019340216807004255,
+      0.02386051320357725
+    ],
+    "self_sim_haiku": [
+      0.015342367963886005,
+      0.027262377578561994
+    ],
+    "self_sim_limerick": [
+      0.05234321633166725,
+      0.07937645082948983
+    ],
+    "self_sim_ode": [
+      0.03521413798953887,
+      0.041342254809540506
+    ],
+    "self_sim_quatrain": [
+      0.008850250532181598,
+      0.01269275121878406
+    ],
+    "self_sim_rhyming couplets": [
+      0.02070448008941342,
+      0.027134896629861557
+    ],
+    "self_sim_sonnet": [
+      0.030007904053737714,
+      0.03550782978192413
+    ],
+    "self_sim_tanka": [
+      0.018374904821457073,
+      0.025493814500587988
+    ],
+    "self_sim_villanelle": [
+      0.01864589951359932,
+      0.02415970999106181
+    ],
+    "phrase_top1_share": [
+      0.037,
+      0.062024999999999976
+    ],
+    "cross_subject_jaccard": [
+      0.01380573666936858,
+      0.01569290114407987
+    ],
+    "same_subject_jaccard": [
+      0.06979408463921742,
+      0.07783522551650758
+    ],
+    "rhyme_top10pct_share": [
+      0.42010351298042525,
+      0.4566690660282157
+    ]
+  },
+  "vocab": {
+    "top50_overlap": {
+      "gemini-2.5-flash-lite-openrouter": 0.25,
+      "gpt-4.1-mini-2025-04-14": 0.28205128205128205,
+      "llama-3.1-8b-instruct-openrouter": 0.6949152542372882,
+      "qwen2.5-3b-instruct": 0.35135135135135137,
+      "qwen2.5-72b-instruct-openrouter": 0.3333333333333333
+    },
+    "overrepresented": [
+      "soothing",
+      "wondrous",
+      "summer's",
+      "zest",
+      "fine",
+      "beckons",
+      "empty",
+      "twisted",
+      "divine",
+      "mystic",
+      "hush",
+      "flair",
+      "serenade",
+      "twinkling",
+      "unwinds",
+      "mine",
+      "beauty",
+      "wait",
+      "great",
+      "delight"
+    ]
+  }
+}

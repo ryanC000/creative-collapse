@@ -76,8 +76,8 @@ class Generation(_Record):
     subject: str
     rhyming: bool
     model: str
-    temperature: float
-    top_p: float
+    temperature: float | None  # None = omitted; provider default not measured
+    top_p: float | None
     title: str | None
     poem: str
     raw_output: str

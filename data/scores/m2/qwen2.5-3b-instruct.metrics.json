@@ -1,0 +1,378 @@
+{
+  "model": "qwen2.5-3b-instruct",
+  "n_poems": 20,
+  "word_share": {
+    "top": [
+      {
+        "word": "heart",
+        "share": 0.35
+      },
+      {
+        "word": "life",
+        "share": 0.25
+      },
+      {
+        "word": "light",
+        "share": 0.25
+      },
+      {
+        "word": "silent",
+        "share": 0.25
+      },
+      {
+        "word": "dreams",
+        "share": 0.2
+      },
+      {
+        "word": "every",
+        "share": 0.2
+      },
+      {
+        "word": "stand",
+        "share": 0.2
+      },
+      {
+        "word": "still",
+        "share": 0.2
+      },
+      {
+        "word": "vast",
+        "share": 0.2
+      },
+      {
+        "word": "world",
+        "share": 0.2
+      },
+      {
+        "word": "breaks",
+        "share": 0.15
+      },
+      {
+        "word": "dance",
+        "share": 0.15
+      },
+      {
+        "word": "dawn",
+        "share": 0.15
+      },
+      {
+        "word": "earth",
+        "share": 0.15
+      },
+      {
+        "word": "end",
+        "share": 0.15
+      },
+      {
+        "word": "eyes",
+        "share": 0.15
+      },
+      {
+        "word": "fall",
+        "share": 0.15
+      },
+      {
+        "word": "fears",
+        "share": 0.15
+      },
+      {
+        "word": "first",
+        "share": 0.15
+      },
+      {
+        "word": "guides",
+        "share": 0.15
+      }
+    ]
+  },
+  "openings": {
+    "top": [
+      {
+        "opening": "a dog's heart",
+        "share": 0.05
+      },
+      {
+        "opening": "an ode to",
+        "share": 0.05
+      },
+      {
+        "opening": "at sea and",
+        "share": 0.05
+      },
+      {
+        "opening": "cactus stark and",
+        "share": 0.05
+      },
+      {
+        "opening": "coffee's first sip",
+        "share": 0.05
+      },
+      {
+        "opening": "europe shall not",
+        "share": 0.05
+      },
+      {
+        "opening": "frogs melodic dance",
+        "share": 0.05
+      },
+      {
+        "opening": "in days of",
+        "share": 0.05
+      },
+      {
+        "opening": "in skies so",
+        "share": 0.05
+      },
+      {
+        "opening": "in skies where",
+        "share": 0.05
+      }
+    ],
+    "top1_share": 0.05,
+    "repeated_share": 0.0
+  },
+  "titles": {
+    "n_titled": 7,
+    "distinct_per_titled": 1.0,
+    "top": [
+      {
+        "title": "blacksmiths song",
+        "count": 1
+      },
+      {
+        "title": "cows",
+        "count": 1
+      },
+      {
+        "title": "justice",
+        "count": 1
+      },
+      {
+        "title": "motherhood",
+        "count": 1
+      },
+      {
+        "title": "ode to airplanes",
+        "count": 1
+      },
+      {
+        "title": "pigs",
+        "count": 1
+      },
+      {
+        "title": "seashell whisper",
+        "count": 1
+      }
+    ]
+  },
+  "self_similarity": {
+    "by_form": {
+      "ballad": 0.017391304347826087,
+      "free verse": 0.017094017094017096,
+      "haiku": 0.0,
+      "limerick": 0.0,
+      "ode": 0.020833333333333332,
+      "quatrain": 0.0,
+      "rhyming couplets": 0.022222222222222223,
+      "sonnet": 0.04,
+      "tanka": 0.0,
+      "villanelle": 0.0
+    }
+  },
+  "phrases": {
+    "n": 4,
+    "top": [
+      {
+        "phrase": "dawn breaks and the",
+        "share": 0.1
+      },
+      {
+        "phrase": "in the heart of",
+        "share": 0.1
+      },
+      {
+        "phrase": "the heart of the",
+        "share": 0.1
+      },
+      {
+        "phrase": "when dawn breaks and",
+        "share": 0.1
+      }
+    ],
+    "top_mean_share": 0.1
+  },
+  "cross_subject": {
+    "mean_jaccard": 0.013466055481608398,
+    "same_subject_mean_jaccard": null,
+    "n_pairs": 180
+  },
+  "rhyme": {
+    "capability_pairs": 9,
+    "top10pct_share": 0.1111111111111111,
+    "top_pairs": [
+      [
+        "asleep",
+        "deep",
+        1
+      ],
+      [
+        "bed",
+        "head",
+        1
+      ],
+      [
+        "cheers",
+        "fears",
+        1
+      ],
+      [
+        "day",
+        "way",
+        1
+      ],
+      [
+        "grip",
+        "slip",
+        1
+      ],
+      [
+        "new",
+        "true",
+        1
+      ],
+      [
+        "pride",
+        "wide",
+        1
+      ],
+      [
+        "skill",
+        "will",
+        1
+      ],
+      [
+        "snore",
+        "wore",
+        1
+      ]
+    ],
+    "oov_rate": 0.009009009009009009
+  },
+  "adherence": {
+    "form_rate": 0.25,
+    "subject_rate": 0.8,
+    "form_by_form": {
+      "ballad": 0.0,
+      "free verse": 1.0,
+      "haiku": 0.0,
+      "limerick": 0.5,
+      "ode": 1.0,
+      "quatrain": 0.0,
+      "rhyming couplets": 0.0,
+      "sonnet": 0.0,
+      "tanka": 0.0,
+      "villanelle": 0.0
+    },
+    "threshold": 0.8,
+    "flag": true
+  },
+  "baseline": {
+    "word_share_top1": 0.35,
+    "opening_top1_share": 0.05,
+    "opening_repeated_share": 0.0,
+    "distinct_per_titled": 1.0,
+    "self_sim_ballad": 0.024390243902439025,
+    "self_sim_free verse": 0.05,
+    "self_sim_haiku": 0.14285714285714285,
+    "self_sim_limerick": 0.02564102564102564,
+    "self_sim_ode": 0.02586206896551724,
+    "self_sim_quatrain": 0.0,
+    "self_sim_rhyming couplets": 0.0,
+    "self_sim_sonnet": 0.04504504504504504,
+    "self_sim_tanka": 0.0,
+    "self_sim_villanelle": 0.031746031746031744,
+    "phrase_top1_share": 0.0,
+    "cross_subject_jaccard": 0.023222692805501637,
+    "rhyme_top10pct_share": 0.3333333333333333
+  },
+  "ci": {
+    "word_share_top1": [
+      0.25,
+      0.5512499999999989
+    ],
+    "opening_top1_share": [
+      0.1,
+      0.25
+    ],
+    "opening_repeated_share": [
+      0.0,
+      0.0
+    ],
+    "distinct_per_titled": [
+      1.0,
+      1.0
+    ],
+    "self_sim_free verse": [
+      0.017094017094017092,
+      0.017094017094017096
+    ],
+    "self_sim_limerick": [
+      0.0,
+      0.0
+    ],
+    "self_sim_ode": [
+      0.020833333333333332,
+      0.020833333333333332
+    ],
+    "phrase_top1_share": [
+      0.0,
+      0.3
+    ],
+    "cross_subject_jaccard": [
+      0.007833492887692278,
+      0.021920852318183952
+    ],
+    "rhyme_top10pct_share": [
+      0.14285714285714285,
+      0.6666666666666666
+    ],
+    "self_sim_ballad": [
+      0.017391304347826087,
+      0.017391304347826087
+    ],
+    "self_sim_quatrain": [
+      0.0,
+      0.0
+    ],
+    "self_sim_sonnet": [
+      0.04,
+      0.04
+    ],
+    "self_sim_villanelle": [
+      0.0,
+      0.0
+    ],
+    "self_sim_haiku": [
+      0.0,
+      0.0
+    ],
+    "self_sim_rhyming couplets": [
+      0.022222222222222223,
+      0.022222222222222223
+    ],
+    "self_sim_tanka": [
+      0.0,
+      0.0
+    ]
+  },
+  "vocab": {
+    "top50_overlap": {
+      "claude-haiku-4.5-openrouter": 0.14942528735632185,
+      "gemini-2.5-flash-lite-openrouter": 0.13636363636363635,
+      "gpt-4.1-mini-2025-04-14": 0.2345679012345679,
+      "llama-3.1-8b-instruct-openrouter": 0.14942528735632185,
+      "qwen2.5-72b-instruct-openrouter": 0.20481927710843373
+    },
+    "overrepresented": []
+  }
+}

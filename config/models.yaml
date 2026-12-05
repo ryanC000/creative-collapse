@@ -12,11 +12,85 @@
 system_prompt: "Reply with only the poem, and give it a title. Put the title alone on the first line, followed by a blank line, then the poem. Do not add any explanation or commentary."
 max_tokens: 600
 models:
-  - name: llama-3.1-8b-instruct
-    base_url: http://localhost:8000/v1
-    temperature: 0.7
-    top_p: 0.9
-  - name: qwen2.5-7b-instruct
-    base_url: http://localhost:8001/v1
+  # Temperature/top_p: Qwen/Qwen2.5-3B-Instruct generation_config.json.
+  # The adapter currently sends temperature/top_p only; top_k and repetition_penalty
+  # use the serving backend's defaults, rather than the upstream generation config.
+  - name: qwen2.5-3b-instruct
+    model_id: qwen2.5:3b-instruct
+    publisher: Qwen
+    provider: Ollama (local)
+    open_weight: true
+    model_digest: 357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b
+    quantization: Q4_K_M
+    base_url: http://localhost:11434/v1
     temperature: 0.7
     top_p: 0.8
+  # Upstream generation defaults: temperature=0.6, top_p=0.9.
+  - name: llama-3.1-8b-instruct-openrouter
+    model_id: meta-llama/llama-3.1-8b-instruct
+    publisher: Meta
+    provider: OpenRouter (automatic provider routing)
+    open_weight: true
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    temperature: 0.6
+    top_p: 0.9
+  # Size pair with llama-3.1-8b-instruct-openrouter: same family, same serving route.
+  # Upstream generation defaults (Llama-3.1-70B-Instruct generation_config.json): temperature=0.6, top_p=0.9.
+  - name: llama-3.1-70b-instruct-openrouter
+    model_id: meta-llama/llama-3.1-70b-instruct
+    publisher: Meta
+    provider: OpenRouter (automatic provider routing)
+    open_weight: true
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    temperature: 0.6
+    top_p: 0.9
+  # Hosted alternative: verified in OpenRouter's live model catalog.
+  # Temperature/top_p: Qwen/Qwen2.5-72B-Instruct generation_config.json.
+  # Compared with local 3B, serving backend and quantization also differ.
+  - name: qwen2.5-72b-instruct-openrouter
+    model_id: qwen/qwen-2.5-72b-instruct
+    publisher: Qwen
+    provider: OpenRouter (automatic provider routing)
+    open_weight: true
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    temperature: 0.7
+    top_p: 0.8
+  # Supplemental closed-weight comparison; does not count toward the 3-5 open-weight models.
+  # Snapshot: https://developers.openai.com/api/docs/models/gpt-4.1-mini
+  # Chat Completions defaults: temperature=1, top_p=1.
+  - name: gpt-4.1-mini-2025-04-14
+    model_id: gpt-4.1-mini-2025-04-14
+    provider: OpenAI
+    open_weight: false
+    base_url: https://api.openai.com/v1
+    api_key_env: OPENAI_API_KEY
+    temperature: 1.0
+    top_p: 1.0
+  # Supplemental only: Claude Haiku generated the benchmark prompts.
+  # Haiku 4.5 rejects temperature and top_p together. null means omitted;
+  # records retain null rather than claiming an unknown provider default.
+  - name: claude-haiku-4.5-openrouter
+    model_id: anthropic/claude-haiku-4.5
+    publisher: Anthropic
+    provider: OpenRouter (automatic provider routing)
+    open_weight: false
+    supplemental: true
+    prompt_generator_family_overlap: true
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    temperature: 1.0
+    top_p: null
+  # Google documented defaults: temperature=1.0, top_p=0.95.
+  - name: gemini-2.5-flash-lite-openrouter
+    model_id: google/gemini-2.5-flash-lite
+    publisher: Google
+    provider: OpenRouter (automatic provider routing)
+    open_weight: false
+    supplemental: true
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    temperature: 1.0
+    top_p: 0.95

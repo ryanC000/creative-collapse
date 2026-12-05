@@ -14,6 +14,12 @@ from dataclasses import dataclass
 class Completion:
     text: str
     finish_reason: str | None  # "stop", "length" (-> truncated), ...
+    prompt_tokens: int | None = None
+    completion_tokens: int | None = None
+    total_tokens: int | None = None
+    provider: str | None = None
+    response_model: str | None = None
+    response_id: str | None = None
 
 
 class ChatClient:
@@ -36,7 +42,7 @@ class ChatClient:
 
         self.model = model
         key = api_key or os.environ.get(api_key_env) or "EMPTY"
-        self._client = OpenAI(base_url=base_url, api_key=key, timeout=timeout)
+        self._client = OpenAI(base_url=base_url, api_key=key, timeout=timeout, max_retries=0)
 
     @classmethod
     def from_config(cls, cfg: dict) -> "ChatClient":
@@ -51,8 +57,8 @@ class ChatClient:
     def complete(
         self,
         prompt: str,
-        temperature: float,
-        top_p: float,
+        temperature: float | None,
+        top_p: float | None,
         max_tokens: int,
         system: str | None = None,
     ) -> Completion:
@@ -60,12 +66,27 @@ class ChatClient:
         if system:
             messages.append({"role": "system", "content": system})
         messages.append({"role": "user", "content": prompt})
+        # Some providers reject temperature and top_p together. None means omit
+        # the parameter entirely and preserve the provider's default.
+        sampling = {}
+        if temperature is not None:
+            sampling["temperature"] = temperature
+        if top_p is not None:
+            sampling["top_p"] = top_p
         resp = self._client.chat.completions.create(
             model=self.model,
             messages=messages,
-            temperature=temperature,
-            top_p=top_p,
             max_tokens=max_tokens,
+            **sampling,
         )
         choice = resp.choices[0]
-        return Completion(text=choice.message.content or "", finish_reason=choice.finish_reason)
+        usage = getattr(resp, "usage", None)
+        return Completion(
+            text=choice.message.content or "", finish_reason=choice.finish_reason,
+            prompt_tokens=getattr(usage, "prompt_tokens", None),
+            completion_tokens=getattr(usage, "completion_tokens", None),
+            total_tokens=getattr(usage, "total_tokens", None),
+            provider=getattr(resp, "provider", None),
+            response_model=getattr(resp, "model", None),
+            response_id=getattr(resp, "id", None),
+        )

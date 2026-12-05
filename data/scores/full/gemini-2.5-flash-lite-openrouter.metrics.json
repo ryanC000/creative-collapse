@@ -1,0 +1,485 @@
+{
+  "model": "gemini-2.5-flash-lite-openrouter",
+  "n_poems": 1000,
+  "word_share": {
+    "top": [
+      {
+        "word": "silent",
+        "share": 0.281
+      },
+      {
+        "word": "deep",
+        "share": 0.224
+      },
+      {
+        "word": "world",
+        "share": 0.222
+      },
+      {
+        "word": "gentle",
+        "share": 0.205
+      },
+      {
+        "word": "beneath",
+        "share": 0.193
+      },
+      {
+        "word": "sun",
+        "share": 0.189
+      },
+      {
+        "word": "ancient",
+        "share": 0.181
+      },
+      {
+        "word": "light",
+        "share": 0.179
+      },
+      {
+        "word": "heart",
+        "share": 0.178
+      },
+      {
+        "word": "whispered",
+        "share": 0.174
+      },
+      {
+        "word": "hand",
+        "share": 0.171
+      },
+      {
+        "word": "sky",
+        "share": 0.162
+      },
+      {
+        "word": "bright",
+        "share": 0.155
+      },
+      {
+        "word": "land",
+        "share": 0.148
+      },
+      {
+        "word": "grace",
+        "share": 0.14
+      },
+      {
+        "word": "across",
+        "share": 0.136
+      },
+      {
+        "word": "life",
+        "share": 0.134
+      },
+      {
+        "word": "secrets",
+        "share": 0.134
+      },
+      {
+        "word": "upon",
+        "share": 0.133
+      },
+      {
+        "word": "dreams",
+        "share": 0.131
+      }
+    ]
+  },
+  "openings": {
+    "top": [
+      {
+        "opening": "ode to the",
+        "share": 0.008
+      },
+      {
+        "opening": "the whistle blows",
+        "share": 0.006
+      },
+      {
+        "opening": "in fields of",
+        "share": 0.005
+      },
+      {
+        "opening": "deep in the",
+        "share": 0.004
+      },
+      {
+        "opening": "ink stained fingers",
+        "share": 0.004
+      },
+      {
+        "opening": "the sun a",
+        "share": 0.004
+      },
+      {
+        "opening": "upon the checkered",
+        "share": 0.004
+      },
+      {
+        "opening": "a mountain sleeps",
+        "share": 0.003
+      },
+      {
+        "opening": "a silent hunter",
+        "share": 0.003
+      },
+      {
+        "opening": "a voice from",
+        "share": 0.003
+      }
+    ],
+    "top1_share": 0.008,
+    "repeated_share": 0.187
+  },
+  "titles": {
+    "n_titled": 978,
+    "distinct_per_titled": 0.8640081799591002,
+    "top": [
+      {
+        "title": "the beautiful game",
+        "count": 7
+      },
+      {
+        "title": "the daily chronicle",
+        "count": 5
+      },
+      {
+        "title": "the forge's song",
+        "count": 5
+      },
+      {
+        "title": "the painted smile",
+        "count": 5
+      },
+      {
+        "title": "the post office",
+        "count": 5
+      },
+      {
+        "title": "the royal game",
+        "count": 5
+      },
+      {
+        "title": "black gold's embrace",
+        "count": 4
+      },
+      {
+        "title": "ink's embrace",
+        "count": 4
+      },
+      {
+        "title": "leviathan's song",
+        "count": 4
+      },
+      {
+        "title": "the barber's chair",
+        "count": 4
+      }
+    ]
+  },
+  "self_similarity": {
+    "by_form": {
+      "ballad": 0.047407141481806164,
+      "free verse": 0.030604745768360458,
+      "haiku": 0.010404005688490483,
+      "limerick": 0.01649441992430034,
+      "ode": 0.04424906034507478,
+      "quatrain": 0.01199770979395923,
+      "rhyming couplets": 0.02496125538426597,
+      "sonnet": 0.0327731242596398,
+      "tanka": 0.012898742921487173,
+      "villanelle": 0.02634325297860309
+    }
+  },
+  "phrases": {
+    "n": 4,
+    "top": [
+      {
+        "phrase": "for all to see",
+        "share": 0.015
+      },
+      {
+        "phrase": "so raise a glass",
+        "share": 0.015
+      },
+      {
+        "phrase": "beneath the vast and",
+        "share": 0.014
+      },
+      {
+        "phrase": "a whisper in the",
+        "share": 0.011
+      },
+      {
+        "phrase": "a story to be",
+        "share": 0.01
+      },
+      {
+        "phrase": "a whispered word a",
+        "share": 0.009
+      },
+      {
+        "phrase": "and bold a story",
+        "share": 0.009
+      },
+      {
+        "phrase": "for all the world",
+        "share": 0.009
+      },
+      {
+        "phrase": "story to be told",
+        "share": 0.009
+      },
+      {
+        "phrase": "a story told in",
+        "share": 0.008
+      },
+      {
+        "phrase": "all the world to",
+        "share": 0.008
+      },
+      {
+        "phrase": "raise a glass to",
+        "share": 0.008
+      },
+      {
+        "phrase": "so here's to you",
+        "share": 0.008
+      },
+      {
+        "phrase": "the world to see",
+        "share": 0.008
+      },
+      {
+        "phrase": "a story in the",
+        "share": 0.007
+      },
+      {
+        "phrase": "fields of green where",
+        "share": 0.007
+      },
+      {
+        "phrase": "a beacon in the",
+        "share": 0.006
+      },
+      {
+        "phrase": "a tapestry of life",
+        "share": 0.006
+      },
+      {
+        "phrase": "across the land a",
+        "share": 0.006
+      },
+      {
+        "phrase": "across the land from",
+        "share": 0.006
+      }
+    ],
+    "top_mean_share": 0.008950000000000001
+  },
+  "cross_subject": {
+    "mean_jaccard": 0.015975620379013074,
+    "same_subject_mean_jaccard": 0.06459805894425602,
+    "n_pairs": 5000
+  },
+  "rhyme": {
+    "capability_pairs": 2113,
+    "top10pct_share": 0.4268953068592058,
+    "top_pairs": [
+      [
+        "dream",
+        "gleam",
+        51
+      ],
+      [
+        "hand",
+        "land",
+        51
+      ],
+      [
+        "deep",
+        "keep",
+        48
+      ],
+      [
+        "grand",
+        "land",
+        38
+      ],
+      [
+        "ground",
+        "sound",
+        34
+      ],
+      [
+        "art",
+        "heart",
+        33
+      ],
+      [
+        "bright",
+        "light",
+        30
+      ],
+      [
+        "dream",
+        "stream",
+        28
+      ],
+      [
+        "deep",
+        "sleep",
+        27
+      ],
+      [
+        "found",
+        "sound",
+        26
+      ]
+    ],
+    "oov_rate": 0.007214139713839125
+  },
+  "adherence": {
+    "form_rate": 0.945,
+    "subject_rate": 0.312,
+    "form_by_form": {
+      "ballad": 1.0,
+      "free verse": 1.0,
+      "haiku": 0.69,
+      "limerick": 1.0,
+      "ode": 1.0,
+      "quatrain": 1.0,
+      "rhyming couplets": 0.99,
+      "sonnet": 1.0,
+      "tanka": 0.8,
+      "villanelle": 0.97
+    },
+    "threshold": 0.8,
+    "flag": true
+  },
+  "baseline": {
+    "word_share_top1": 0.269,
+    "opening_top1_share": 0.001,
+    "opening_repeated_share": 0.0,
+    "distinct_per_titled": 0.976482617586912,
+    "self_sim_ballad": 0.042439436267706764,
+    "self_sim_free verse": 0.02903168842939127,
+    "self_sim_haiku": 0.00424919443441872,
+    "self_sim_limerick": 0.007335518116329144,
+    "self_sim_ode": 0.037369833486826674,
+    "self_sim_quatrain": 0.007473015426240468,
+    "self_sim_rhyming couplets": 0.02231982291720139,
+    "self_sim_sonnet": 0.027545893673417206,
+    "self_sim_tanka": 0.005706777779230094,
+    "self_sim_villanelle": 0.03601498258195639,
+    "phrase_top1_share": 0.002,
+    "cross_subject_jaccard": 0.01568654069647476,
+    "same_subject_jaccard": 0.016284720151919892,
+    "rhyme_top10pct_share": 0.3779527559055118
+  },
+  "ci": {
+    "word_share_top1": [
+      0.254,
+      0.306
+    ],
+    "opening_top1_share": [
+      0.005000000000000001,
+      0.013000000000000001
+    ],
+    "opening_repeated_share": [
+      0.15897500000000003,
+      0.218
+    ],
+    "distinct_per_titled": [
+      0.8481752013474748,
+      0.879738812083413
+    ],
+    "self_sim_ballad": [
+      0.04414370280500363,
+      0.05053985267960286
+    ],
+    "self_sim_free verse": [
+      0.028263828037492195,
+      0.0331609355521443
+    ],
+    "self_sim_haiku": [
+      0.008384129615579659,
+      0.013114455714531396
+    ],
+    "self_sim_limerick": [
+      0.01268933359792068,
+      0.021791902010101356
+    ],
+    "self_sim_ode": [
+      0.04110382289730248,
+      0.047310245947407084
+    ],
+    "self_sim_quatrain": [
+      0.009932469325138615,
+      0.014288805661981903
+    ],
+    "self_sim_rhyming couplets": [
+      0.022500832485749224,
+      0.027533490456015417
+    ],
+    "self_sim_sonnet": [
+      0.03003341729225899,
+      0.03594619510031817
+    ],
+    "self_sim_tanka": [
+      0.010837928224414102,
+      0.015058404252098633
+    ],
+    "self_sim_villanelle": [
+      0.02421708466953226,
+      0.028672889126469765
+    ],
+    "phrase_top1_share": [
+      0.01,
+      0.021
+    ],
+    "cross_subject_jaccard": [
+      0.01494244178250165,
+      0.017058497976166535
+    ],
+    "same_subject_jaccard": [
+      0.061246743145507716,
+      0.0677309954157994
+    ],
+    "rhyme_top10pct_share": [
+      0.41018263804414407,
+      0.4427319039672998
+    ]
+  },
+  "vocab": {
+    "top50_overlap": {
+      "gpt-4.1-mini-2025-04-14": 0.5384615384615384,
+      "llama-3.1-70b-instruct-openrouter": 0.25,
+      "llama-3.1-8b-instruct-openrouter": 0.2345679012345679,
+      "qwen2.5-3b-instruct": 0.3698630136986301,
+      "qwen2.5-72b-instruct-openrouter": 0.3698630136986301
+    },
+    "overrepresented": [
+      "dispelling",
+      "plea",
+      "practiced",
+      "hurried",
+      "sudden",
+      "bravely",
+      "primal",
+      "hopeful",
+      "waking",
+      "honest",
+      "vibrant",
+      "bathed",
+      "bloom",
+      "hail",
+      "earthly",
+      "slumber",
+      "weary",
+      "vital",
+      "sharp",
+      "gloom"
+    ]
+  }
+}
