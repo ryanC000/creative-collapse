@@ -466,8 +466,8 @@ def rhyme_stats(records, top_frac=0.10) -> dict:
 
 **Known issues and open decisions**
 
-1. **The subject check is too strict.** On the fixture it passes 2 of 7 poems, because good poems allude to their subject (the umbrella poem never says "umbrella"; the kitchen poem talks about a kettle and bread). Decide whether to lower its threshold, treat it as informational only, or accept a non-lexical check. Until then, read `subject_rate` as a lower bound.
-2. **The fixture is too small to test everything.** With one poem per form, `self_similarity` and `same_subject_mean_jaccard` come out empty; with one model, `vocab` is empty. The fixture sonnet (4 lines) and villanelle (6 lines) fail the form check, which is correct for those excerpts. Task 2's expanded fixture (about 60 poems, several per form, ideally 2 models) fixes this.
+1. **The subject check is too strict.** On the old 8-poem fixture it passed 2 of 7 poems, because good poems allude to their subject (the umbrella poem never said "umbrella"; the kitchen poem talked about a kettle and bread). Decide whether to lower its threshold, treat it as informational only, or accept a non-lexical check. Until then, read `subject_rate` as a lower bound.
+2. **Re-check against the expanded fixture.** The old 8-poem fixture (one poem per form, one model) left `self_similarity`, `same_subject_mean_jaccard` and `vocab` empty. The fixture now has 60 poems from 2 models, 3 per form per model and 10 subjects in two forms, so all three can be tested. All 58 `ok` poems pass the form line counts and rhyme check; one haiku line has a word missing from the dictionary ("peepers"), which exercises the skip rule.
 3. **Bootstrap cost:** `compute_all` now also runs phrases and cross-subject similarity, so each resample is slower (see Task 4).
 
 **Done when:** all nine sections present in every model's score file, tests pass, results hand-checked, runtime under a few minutes per model.
