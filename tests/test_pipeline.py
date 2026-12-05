@@ -305,3 +305,24 @@ def test_script_stops_early_when_a_generator_is_down(tmp_path, monkeypatch, caps
     assert script.main() == 1
     assert "gen-b" in capsys.readouterr().err
     assert not (out / pl.PROGRESS_FILE).exists()
+
+
+def test_generators_config_has_one_generator():
+    from conftest import CONFIG
+    script = load_script()
+    gens = script.load_generators(CONFIG)
+    assert len(gens) == 1
+    assert {"temperature", "top_p", "max_tokens"} <= set(gens[0])  # top-level defaults merged
+
+
+def test_single_generator_writes_every_prompt(tmp_path, monkeypatch):
+    script = load_script()
+    cfg, out = tmp_path / "config", tmp_path / "prompts"
+    write_config(cfg)
+    (cfg / "generators.yaml").write_text(
+        "generators:\n  - name: solo\n    base_url: http://localhost:1/v1\n", encoding="utf-8")
+    monkeypatch.setattr(script.ChatClient, "from_config", lambda g: FakeClient(g["name"]))
+    monkeypatch.setattr(sys, "argv", ["make_prompts.py", "--config", str(cfg), "--out", str(out)])
+    assert script.main() == 0
+    rows = read_jsonl(out / "prompts_public.jsonl") + read_jsonl(out / "prompts_heldout.jsonl")
+    assert len(rows) == 30 and {r["generator_model"] for r in rows} == {"solo"}

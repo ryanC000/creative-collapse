@@ -1,16 +1,14 @@
-# Task 1 owns this file. TODO: the 3 prompt-generator models (Step 2).
-# None of them may be a model under test (config/models.yaml); if one overlaps, report it.
+# Task 1 owns this file: the prompt-generator model (Step 2).
+# One LLM writes every prompt from the meta-prompt. [added] The original study used
+# "multiple different models"; one generator keeps the prompt set simple and reproducible.
+# It must not be a model under test (config/models.yaml): a model may collapse less on
+# prompts written in its own style. make_prompts.py warns and reports it if they overlap.
+# The list format is kept, so a second generator can be added later without code changes.
 # API keys come from the environment variable named in api_key_env - never put keys here.
 temperature: 1.0
 top_p: 1.0
 max_tokens: 200
 generators:
-  - name: generator-a          # TODO: real model name
+  - name: prompt-generator     # TODO: real model name (and model_id if the server needs another id)
     base_url: http://localhost:8010/v1
-    api_key_env: GENERATOR_A_API_KEY
-  - name: generator-b          # TODO
-    base_url: http://localhost:8011/v1
-    api_key_env: GENERATOR_B_API_KEY
-  - name: generator-c          # TODO
-    base_url: http://localhost:8012/v1
-    api_key_env: GENERATOR_C_API_KEY
+    api_key_env: GENERATOR_API_KEY
