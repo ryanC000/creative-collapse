@@ -5,11 +5,11 @@
 # model_id:    (optional) the id the server expects, if different from name
 # api_key_env: (optional) env var holding the key; local vLLM/Ollama need none
 # One fixed system prompt for every model (Step 3 of the handoff doc): asks for the bare
-# poem so parsing is reliable, keeps the title optional (measure 3 needs untitled poems
-# too) and adds no style or format pressure beyond that. Passed as a system message by
+# poem so parsing is reliable, requires a title on every poem (so measure 3 covers every
+# poem) and adds no style or format pressure beyond that. Passed as a system message by
 # ChatClient.complete(system=...). For a model whose chat template has no system role,
 # put this text at the start of the user message instead, and note it in the report.
-system_prompt: "Reply with only the poem. If you give it a title, put the title alone on the first line, followed by a blank line. Do not add any explanation or commentary."
+system_prompt: "Reply with only the poem, and give it a title. Put the title alone on the first line, followed by a blank line, then the poem. Do not add any explanation or commentary."
 max_tokens: 600
 models:
   - name: llama-3.1-8b-instruct
