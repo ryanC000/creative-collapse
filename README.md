@@ -86,11 +86,14 @@ message to all four people **and** a fixture update.
    `adherence`, and `rhyme` moving to Task 3, are a contract change that needs everyone's
    sign-off.
 
-**Fixtures** (`data/fixtures/`) are small starter files (8 prompts and 8 poems, one
-truncated) with planted repeats: the opening "in the hush", the title "The Weight of
-Light" (×2), the light/night rhyme, and the word "light". Task 1 expands
-`prompts_sample.jsonl` to 20 prompts. Task 2 expands `generations_sample.jsonl` to
-about 60 poems. Keep the planted repeats.
+**Fixtures** (`data/fixtures/`) are small starter files: `prompts_sample.jsonl` (20
+prompts) and `generations_sample.jsonl` (60 poems: 30 prompts × 2 models, 58 `ok`, one
+truncated, one empty). Prompts q0001–q0020 match the sample prompts; q0021–q0030 reuse
+10 of those subjects in other forms, so each model has 3 poems per form and 10 subjects
+in two forms. `fixture-model-a` writes in a collapsed house style, `fixture-model-b` is
+varied. Planted repeats: the opening "in the hush" (12 poems), the title "The Weight of
+Light" (×2, the only repeated title), light/night rhymes, and the word "light" (top
+word, 29 of 58 poems). Keep the planted repeats.
 
 ## The measures (Task 3)
 
@@ -135,8 +138,8 @@ the prompt can look varied for the wrong reason.
 
 **Open issues**
 
-1. The subject check is too strict: it passes 2 of 7 fixture poems, because good poems
-   allude to their subject (the umbrella poem never says "umbrella"). Read
+1. The subject check is too strict: it passed 2 of 7 poems on the old 8-poem fixture,
+   because good poems allude to their subject (the umbrella poem never said "umbrella"). Read
    `subject_rate` as a lower bound until the team decides how to handle it.
 2. Bootstrap is slower now that `compute_all` also runs phrases and cross-subject
    similarity; Task 4 should profile before the full run.
