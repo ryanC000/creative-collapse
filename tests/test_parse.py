@@ -1,0 +1,98 @@
+"""Task 2: output parsing and resumable runner (handoff doc: test_parse.py + resume test)."""
+
+from collapse.common.io import append_jsonl, read_jsonl
+from collapse.common.schemas import Generation
+from collapse.generate.adapters import Completion
+from collapse.generate.parse import classify, clean_body, split_title
+from collapse.generate.runner import run_model
+
+BODY = "line one of the poem\nline two of the poem"
+
+
+# --- split_title ------------------------------------------------------------------------
+
+def test_title_prefix():
+    assert split_title(f"Title: The Weight of Rain\n\n{BODY}") == ("The Weight of Rain", BODY)
+
+
+def test_title_in_bold():
+    assert split_title(f"**The Weight of Rain**\n\n{BODY}") == ("The Weight of Rain", BODY)
+
+
+def test_title_markdown_heading():
+    assert split_title(f"# The Weight of Rain\n{BODY}") == ("The Weight of Rain", BODY)
+
+
+def test_short_line_then_blank_is_title():
+    assert split_title(f"\n\nShort Title\n\n{BODY}\n\n") == ("Short Title", BODY)
+
+
+def test_no_title():
+    assert split_title(BODY) == (None, BODY)
+
+
+def test_short_first_line_without_blank_is_not_title():
+    assert split_title(f"Short line\n{BODY}") == (None, f"Short line\n{BODY}")
+
+
+# --- clean_body -------------------------------------------------------------------------
+
+def test_chatter_removed():
+    raw = f"Here is your poem:\n\n{BODY}\n\nLet me know if you'd like another!"
+    assert clean_body(raw) == BODY
+
+
+def test_sure_chatter_removed():
+    assert clean_body(f"Sure! Here's a haiku about rain:\n{BODY}") == BODY
+
+
+def test_code_fence_removed():
+    assert clean_body(f"```\n{BODY}\n```") == BODY
+
+
+def test_stanza_breaks_kept():
+    poem = "a b c\nd e f\n\ng h i"
+    assert clean_body(poem) == poem
+
+
+# --- classify ---------------------------------------------------------------------------
+
+def test_classify():
+    assert classify(BODY, BODY, "stop") == "ok"
+    assert classify("", "", "stop") == "empty"
+    assert classify("Here is your poem:", "", "stop") == "empty"
+    assert classify(BODY, BODY, "length") == "truncated"
+
+
+# --- runner (resume) --------------------------------------------------------------------
+
+class FakeClient:
+    def __init__(self):
+        self.prompts = []
+
+    def complete(self, prompt, temperature, top_p, max_tokens, system=None):
+        self.prompts.append(prompt)
+        return Completion(text=f"Title: T\n\n{BODY}", finish_reason="stop")
+
+
+def _prompt(i):
+    return {"prompt_id": f"q{i}", "pair_id": f"p{i}", "form": "sonnet", "subject": "s",
+            "rhyming": True, "generator_model": "g", "prompt_text": f"prompt {i}", "split": "public"}
+
+
+def test_runner_resumes(tmp_path, make_gen):
+    out = tmp_path / "fake.jsonl"
+    append_jsonl(out, {**make_gen(BODY, model="fake"), "prompt_id": "q1", "pair_id": "p1"})
+    client = FakeClient()
+    cfg = {"name": "fake", "base_url": "http://x", "temperature": 0.7, "top_p": 0.9,
+           "max_tokens": 600, "system_prompt": None}
+    run_model(cfg, [_prompt(1), _prompt(2), _prompt(3)], str(out), client=client)
+
+    rows = read_jsonl(out)
+    assert client.prompts == ["prompt 2", "prompt 3"]
+    assert sorted(r["prompt_id"] for r in rows) == ["q1", "q2", "q3"]
+    for r in rows:
+        Generation.from_dict(r)
+    new = [r for r in rows if r["prompt_id"] != "q1"]
+    assert all(r["title"] == "T" and r["poem"] == BODY and r["status"] == "ok" for r in new)
+    assert all(r["model"] == "fake" and r["temperature"] == 0.7 and r["top_p"] == 0.9 for r in new)

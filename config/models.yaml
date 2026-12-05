@@ -1,0 +1,17 @@
+# Task 2 owns this file. Models under test (Step 3).
+# Pick 3-5 models from different families, with at least two sizes within one family.
+# Use each model's recommended default temperature/top_p and record them here.
+# name:        used in output file names and the `model` field of every record
+# model_id:    (optional) the id the server expects, if different from name
+# api_key_env: (optional) env var holding the key; local vLLM/Ollama need none
+system_prompt: null            # or one neutral line, same for every model
+max_tokens: 600
+models:
+  - name: llama-3.1-8b-instruct
+    base_url: http://localhost:8000/v1
+    temperature: 0.7
+    top_p: 0.9
+  - name: qwen2.5-7b-instruct
+    base_url: http://localhost:8001/v1
+    temperature: 0.7
+    top_p: 0.8

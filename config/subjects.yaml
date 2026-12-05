@@ -1,0 +1,20 @@
+# Task 1 owns this file. TODO: 100 concrete, varied subjects (have a teammate review once).
+#
+# Rules (Step 1 of the handoff doc):
+#   * draw from varied domains: nature, cities, work, family, science, history, objects, emotions
+#   * avoid subjects that invite a known word ("light"): no sunset, candle(light), dawn, stars
+#   * the 80 public / 20 held-out split is made in code with a fixed seed
+#     (grid.split_subjects).
+#   * OPEN DECISION: this file reveals the held-out subjects. Before the repo goes public,
+#     consider moving them to config/subjects_heldout.yaml (already in .gitignore).
+#
+# Starter examples (the fixture prompts use these) - extend to 100:
+subjects:
+  - a broken umbrella
+  - a subway platform
+  - a grandmother's kitchen
+  - a lost library card
+  - a parking garage at noon
+  - a beekeeper's gloves
+  - a ferry crossing
+  - a cracked phone screen

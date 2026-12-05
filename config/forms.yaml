@@ -1,0 +1,34 @@
+# Task 1 owns this file. The 10 forms from Step 1 of the handoff doc.
+# rhyming: whether measure 6 (rhyme laziness) uses poems of this form.
+# aliases: other names a prompt may use for the form (validate.is_valid accepts them).
+forms:
+  - name: sonnet
+    rhyming: true
+    aliases: [sonnets]
+  - name: haiku
+    rhyming: false
+    aliases: [haikus]
+  - name: rhyming couplets
+    rhyming: true
+    aliases: [couplets, couplet, rhyming couplet]
+  - name: limerick
+    rhyming: true
+    aliases: [limericks]
+  - name: villanelle
+    rhyming: true
+    aliases: [villanelles]
+  - name: ballad
+    rhyming: true
+    aliases: [ballads]
+  - name: ode
+    rhyming: false
+    aliases: [odes]
+  - name: tanka
+    rhyming: false
+    aliases: [tankas]
+  - name: free verse
+    rhyming: false
+    aliases: [free-verse, freeverse]
+  - name: quatrain
+    rhyming: true
+    aliases: [quatrains]

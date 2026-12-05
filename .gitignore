@@ -1,0 +1,28 @@
+# --- Release policy (from the handoff doc): never commit poems or held-out prompts ---
+data/generations/*
+!data/generations/.gitkeep
+data/prompts/prompts_heldout.jsonl
+config/subjects_heldout.yaml
+# Run logs can contain raw model output
+logs/
+*.log
+
+# Secrets
+.env
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+build/
+dist/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,16 @@
+# Task 1 owns this file. TODO: the 3 prompt-generator models (Step 2).
+# None of them may be a model under test (config/models.yaml); if one overlaps, report it.
+# API keys come from the environment variable named in api_key_env - never put keys here.
+temperature: 1.0
+top_p: 1.0
+max_tokens: 200
+generators:
+  - name: generator-a          # TODO: real model name
+    base_url: http://localhost:8010/v1
+    api_key_env: GENERATOR_A_API_KEY
+  - name: generator-b          # TODO
+    base_url: http://localhost:8011/v1
+    api_key_env: GENERATOR_B_API_KEY
+  - name: generator-c          # TODO
+    base_url: http://localhost:8012/v1
+    api_key_env: GENERATOR_C_API_KEY
