@@ -60,7 +60,9 @@ python scripts/build_report.py   --scores data/scores --out reports/report.md   
 `make_prompts.py` is safe to rerun: it checkpoints to `data/prompts/progress.jsonl`, resumes after a crash, and
 freezes the prompt files only when all 1,000 prompts pass the checks. Pairs that keep failing validation
 can be hand-fixed in `data/prompts/overrides.yaml` (`pair_id: prompt text`). Once frozen, it won't
-regenerate without `--force`. Try the generators first with `--limit 10`.
+regenerate without `--force`. Try the generators first with `--limit 10`. Prompts written
+outside the script (e.g. by Claude Code subagents) go in with `scripts/import_prompts.py`,
+which applies the same checks; `make_prompts.py` then freezes them.
 
 `score.py --only metrics` / `--only rhyme baseline ci` runs one task's sections.
 Sections that aren't implemented yet print `skipped` instead of crashing. To develop on

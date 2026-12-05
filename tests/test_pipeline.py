@@ -326,3 +326,49 @@ def test_single_generator_writes_every_prompt(tmp_path, monkeypatch):
     assert script.main() == 0
     rows = read_jsonl(out / "prompts_public.jsonl") + read_jsonl(out / "prompts_heldout.jsonl")
     assert len(rows) == 30 and {r["generator_model"] for r in rows} == {"solo"}
+
+
+def load_import_script():
+    spec = importlib.util.spec_from_file_location("import_prompts", ROOT / "scripts" / "import_prompts.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_imported_prompts_are_validated_then_frozen(tmp_path, monkeypatch, capsys):
+    cfg, out = tmp_path / "config", tmp_path / "prompts"
+    write_config(cfg)
+    (cfg / "generators.yaml").write_text(
+        "generators:\n  - name: agents\n    base_url: http://unused/v1\n", encoding="utf-8")
+    pairs, _ = grid()
+    rows = [{"pair_id": p["pair_id"],
+             "prompt_text": f'"Could you write a {p["form"]} about {p["subject"]}s, take {i}?"'}
+            for i, p in enumerate(pairs)]
+    rows[0]["prompt_text"] = "Write a poem about kettles please."       # no form
+    rows[2]["prompt_text"] = rows[1]["prompt_text"]                     # duplicate of p0002
+    batch = tmp_path / "batch.jsonl"
+    write_jsonl(batch, rows + [{"pair_id": "p9999", "prompt_text": "x"}])
+
+    imp = load_import_script()
+    monkeypatch.setattr(sys, "argv", ["import_prompts.py", "--config", str(cfg), "--out", str(out),
+                                      "--generator", "agents", str(batch)])
+    assert imp.main() == 1                       # the unknown pair_id is reported
+    text = capsys.readouterr().out
+    assert "imported 28 prompts" in text and "'no_form': 1" in text and "'duplicate': 1" in text
+
+    # fix the two invalid pairs, re-import: accepted pairs are skipped, not replaced
+    fixed = [{"pair_id": "p0001", "prompt_text": "Write a sonnet about a red kettle."},
+             {"pair_id": "p0003", "prompt_text": "Sonnet about a green kettle, please."},
+             rows[5]]
+    write_jsonl(batch, fixed)
+    assert imp.main() == 0
+    assert "imported 2 prompts; skipped 1" in capsys.readouterr().out
+
+    script = load_script()
+    monkeypatch.setattr(script.ChatClient, "from_config",
+                        lambda g: pytest.fail("no generator calls when every pair is imported"))
+    monkeypatch.setattr(sys, "argv", ["make_prompts.py", "--config", str(cfg), "--out", str(out)])
+    assert script.main() == 0
+    rows = read_jsonl(out / "prompts_public.jsonl") + read_jsonl(out / "prompts_heldout.jsonl")
+    assert len(rows) == 30 and {r["generator_model"] for r in rows} == {"agents"}
+    assert not any(r["prompt_text"].startswith('"') for r in rows)   # cleaned

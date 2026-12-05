@@ -163,12 +163,12 @@ def generate_valid(
                 else:
                     accepted.add(key)
         if reason is None:
-            return _progress(pair, generator, "ok", text, attempt, rejected)
+            return progress_record(pair, generator, "ok", text, attempt, rejected)
         rejected.append({"reason": reason, "text": text})
-    return _progress(pair, generator, "failed", None, max_attempts, rejected)
+    return progress_record(pair, generator, "failed", None, max_attempts, rejected)
 
 
-def _progress(pair, generator, status, text, attempts, rejected) -> dict:
+def progress_record(pair, generator, status, text, attempts, rejected) -> dict:
     return {
         "pair_id": pair["pair_id"], "form": pair["form"], "subject": pair["subject"],
         "generator_model": generator["name"], "status": status, "prompt_text": text,
