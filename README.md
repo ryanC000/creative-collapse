@@ -4,6 +4,9 @@ Measures how homogeneous ("collapsed") a model's poems are, using transparent le
 counts. Method after Jacob Matthews's poetry-generation study (presented Nov 10, 2026,
 Cornell FREN 3526). **Scope:** this measures collapse, not creativity.
 
+The result is a profile per model: each measure reported on its own, never combined into
+a single score.
+
 The full plan, data contracts and per-task specs are in
 [the hackathon handoff doc](Poetry%20Collapse%20Benchmark%20Hackathon%20Handoff.md). Read your task's section there first.
 
@@ -26,8 +29,8 @@ tests start running automatically. Make them pass before you merge.
 | --- | --- | --- | --- | --- |
 | 1 Prompt pipeline | ___ | `src/collapse/prompts/` | `config/forms.yaml`, `subjects.yaml`, `generators.yaml` | `tests/test_grid.py`, `test_validate.py` |
 | 2 Generation runner | ___ | `src/collapse/generate/` | `config/models.yaml` | `tests/test_parse.py` |
-| 3 Metrics 1–5 | ___ | `src/collapse/metrics/` | — | `tests/test_metrics.py` |
-| 4 Rhyme, baseline, bootstrap, report | ___ | `src/collapse/rhyme/`, `baseline/`, `report/` | — | `tests/test_rhyme_baseline.py` |
+| 3 Measures 1–9, including rhyme | ___ | `src/collapse/metrics/`, `src/collapse/rhyme/` | — | `tests/test_metrics.py`, the rhyme tests in `test_rhyme_baseline.py` |
+| 4 Baseline, bootstrap, report | ___ | `src/collapse/baseline/`, `report/` | — | the baseline and bootstrap tests in `tests/test_rhyme_baseline.py` |
 | Shared | everyone | `src/collapse/common/` | — | `tests/test_common.py` |
 
 Every stub raises `NotImplementedError` and has a docstring with the exact behaviour
@@ -64,9 +67,11 @@ regenerate without `--force`. Try the generators first with `--limit 10`. Prompt
 outside the script (e.g. by Claude Code subagents) go in with `scripts/import_prompts.py`,
 which applies the same checks; `make_prompts.py` then freezes them.
 
-`score.py --only metrics` / `--only rhyme baseline ci` runs one task's sections.
-Sections that aren't implemented yet print `skipped` instead of crashing. To develop on
-the fixture: `python scripts/score.py --generations data/fixtures/generations_sample.jsonl`.
+`score.py` runs these stages in order: `metrics`, `rhyme`, `adherence`, `baseline`, `ci`,
+then the cross-model `vocab` pass. Run a subset with `--only`, e.g.
+`--only metrics rhyme adherence` (Task 3) or `--only baseline ci` (Task 4). Stages that
+aren't implemented yet print `skipped` instead of crashing. To develop on the fixture:
+`python scripts/score.py --generations data/fixtures/generations_sample.jsonl --out data/scores`.
 
 ## Data contracts
 
@@ -76,13 +81,67 @@ message to all four people **and** a fixture update.
 1. **Prompts**: `data/prompts/prompts_{public,heldout}.jsonl` → `schemas.Prompt`
 2. **Generations**: `data/generations/{model}.jsonl` → `schemas.Generation`
 3. **Scores**: `data/scores/{model}.metrics.json`. Task 3 writes
-   `word_share, openings, titles, self_similarity, vocab`. Task 4 writes `rhyme, baseline, ci`.
+   `word_share, openings, titles, self_similarity, vocab, phrases, cross_subject, rhyme,
+   adherence`. Task 4 writes `baseline, ci`. The new keys `phrases`, `cross_subject` and
+   `adherence`, and `rhyme` moving to Task 3, are a contract change that needs everyone's
+   sign-off.
 
 **Fixtures** (`data/fixtures/`) are small starter files (8 prompts and 8 poems, one
 truncated) with planted repeats: the opening "in the hush", the title "The Weight of
 Light" (×2), the light/night rhyme, and the word "light". Task 1 expands
 `prompts_sample.jsonl` to 20 prompts. Task 2 expands `generations_sample.jsonl` to
 about 60 poems. Keep the planted repeats.
+
+## The measures (Task 3)
+
+All measures use `ok` rows only and the shared preprocessing in `collapse.common.text`.
+
+| Section | File | What it measures |
+| --- | --- | --- |
+| `word_share` | `metrics/words.py` | Share of poems containing each word (stopwords and words under 3 letters removed); top 20 |
+| `openings` | `metrics/openings.py` | First 3 words of each poem; top 10, `top1_share`, and `repeated_share` (share of poems whose opening also opens another poem) |
+| `titles` | `metrics/titles.py` | Normalized titles: `n_titled`, `distinct_per_titled`, top 10 |
+| `self_similarity` | `metrics/similarity.py` | Mean pairwise Jaccard of content words within each form (2,000 sampled pairs above that) |
+| `vocab` | `metrics/vocab.py` | Top-50 word overlap between models; words over-represented in one model |
+| `phrases` | `metrics/phrases.py` | 4-word sequences recurring across poems, counted once per poem |
+| `cross_subject` | `metrics/cross_subject.py` | Mean Jaccard between poems on *different* subjects (`mean_jaccard`), each poem's subject words removed; same-subject value for contrast |
+| `rhyme` | `rhyme/rhyme.py` | Distinct rhyme pairs (capability), share taken by the top 10% of pairs (`top10pct_share`, use), top 10 pairs, dictionary miss rate |
+| `adherence` | `metrics/adherence.py` | Did the poem fit its form, and does it name its subject? Reported as a flag |
+
+**Choices worth knowing**
+
+- **Rhyme counting:** each line pairs with at most one earlier line: the nearest one,
+  within 4 lines, that rhymes with it. AABB and ABAB give 2 rhymes; a limerick gives 3.
+  Repeating a word is not a rhyme. The CMU Pronouncing Dictionary decides what rhymes.
+- **Phrases:** n-grams made only of stopwords are dropped, and so are n-grams whose
+  content words all come from the poem's own subject, so "a broken umbrella" repeating
+  across umbrella poems doesn't count as collapse.
+- **Cross-subject similarity** tests the study's central claim, that poems converge
+  whatever the prompt asks. If the cross-subject value is close to the same-subject
+  value, the subject barely changes what the model writes. Up to 5,000 sampled pairs.
+- **No structural measure:** forms differ by design (haiku vs. sonnet), so line and
+  stanza counts aren't a fair collapse signal.
+
+**Adherence** is reported next to the profile as a check, since a model that ignores
+the prompt can look varied for the wrong reason.
+
+- **Form check:** line count fits the form (haiku 3, tanka 5, limerick 5, sonnet 14,
+  villanelle 19, quatrain a multiple of 4, couplets even, ballad 8+, ode 6+, free verse
+  3+); haiku and tanka syllables per line within ±1 (lines with words missing from the
+  dictionary are skipped); rhyming forms need at least one rhyme per 4 lines.
+- **Subject check:** the title or body names at least one content word of the subject
+  (plurals folded).
+- **Flag:** `true` when either pass rate is below 0.8.
+
+**Open issues**
+
+1. The subject check is too strict: it passes 2 of 7 fixture poems, because good poems
+   allude to their subject (the umbrella poem never says "umbrella"). Read
+   `subject_rate` as a lower bound until the team decides how to handle it.
+2. Bootstrap is slower now that `compute_all` also runs phrases and cross-subject
+   similarity; Task 4 should profile before the full run.
+3. Not yet checked on real output: open 10 poems containing the top word and top phrase
+   from the first real run and confirm the counts.
 
 ## Conventions
 

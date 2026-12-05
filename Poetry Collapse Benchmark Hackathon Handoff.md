@@ -29,8 +29,8 @@ Four people build four modules that meet at fixed file formats (see Data contrac
 | --- | --- | --- | --- | --- |
 | 1 | Prompt pipeline (Steps 1 and 2) | \_\_\_ | `config/forms.yaml`, `config/subjects.yaml` | `data/prompts/prompts_public.jsonl`, `prompts_heldout.jsonl` |
 | 2 | Generation runner (Step 3) | \_\_\_ | Prompt files, `config/models.yaml` | `data/generations/{model}.jsonl` |
-| 3 | Lexical metrics 1 to 5 (Step 4) | \_\_\_ | Generation files | `data/scores/{model}.metrics.json` (sections 1 to 5) |
-| 4 | Rhyme laziness, random baseline, bootstrap, report (Step 4 measure 6 and Step 5) | \_\_\_ | Generation files, Task 3's metric functions | `data/scores/{model}.metrics.json` (rhyme section and intervals), `reports/report.md` |
+| 3 | Lexical measures 1 to 9, including rhyme laziness (Step 4) | \_\_\_ | Generation files | `data/scores/{model}.metrics.json` (every section except `baseline` and `ci`) |
+| 4 | Random baseline, bootstrap, report (Step 5) | \_\_\_ | Generation files, Task 3's metric functions | `data/scores/{model}.metrics.json` (`baseline` and `ci`), `reports/report.md` |
 
 **Order of work:** Task 1 delivers 20 sample prompts early, then the full set. Task 2 runs on the samples, then on the full set. Tasks 3 and 4 build and test on fixtures in parallel, then run on real generations.
 
@@ -118,7 +118,7 @@ The model under test answers each of the 1,000 frozen prompts once; the original
 
 ## Step 4: lexical analysis
 
-Six transparent lexical measures, each taken from a finding in the original study; the original chose lexical measures because humans can sense that poems are alike but can't state the criteria, and lexical counts are easy to inspect.
+Nine transparent lexical measures: six taken from findings in the original study, three added here; the original chose lexical measures because humans can sense that poems are alike but can't state the criteria, and lexical counts are easy to inspect.
 
 **Preprocessing \[added\]:** lowercase, strip punctuation, split title from body, drop a standard English stopword list for word-frequency measures only (keep stopwords for openings and rhymes).
 
@@ -130,16 +130,29 @@ Six transparent lexical measures, each taken from a finding in the original stud
 | 4 | Self-similarity by form | Haiku far more self-similar than other forms | Within each form, mean pairwise Jaccard similarity of poems' word sets **\[added\]**. Compare forms |
 | 5 | Model-specific vocabulary | Each model has its own favorite words; not all use the words you'd expect | Overlap (Jaccard) between models' top 50 words **\[added\]**, plus words over-represented in one model vs. the others |
 | 6 | Rhyme laziness | Models know many rhyming words but rhyme with a small subset | See below |
+| 7 | Recurring phrases **\[added\]** | (Extends 1 and 2 to whole phrases) | 4-word sequences recurring anywhere across poems, counted once per poem. Drop n-grams made only of stopwords, and n-grams whose content words all come from the poem's own subject (so "a broken umbrella" across umbrella poems isn't collapse) |
+| 8 | Cross-subject similarity **\[added\]** | Poems converge "whatever the prompt" (the study's central claim) | Mean Jaccard between poems on *different* subjects, each poem's subject words removed (up to 5,000 sampled pairs); report the same-subject value for contrast. If the two are close, the subject barely changes what the model writes |
+| 9 | Prompt adherence **\[added\]** | (Guard, not a collapse measure) | Did the poem fit its form, and does it name its subject? See below. Reported as a flag next to the profile |
+
+**Structural sameness is left out on purpose \[added\]:** the forms differ by design (haiku vs. sonnet), so line and stanza counts aren't a fair collapse signal.
 
 **Measure 6: rhyme laziness**
 
 1. For poems in rhyming forms, take the last word of each line.
-2. Using a rhyming dictionary (the CMU Pronouncing Dictionary through Python's `pronouncing` library **\[added\]**), mark which pairs of line-end words actually rhyme.
+2. Using a rhyming dictionary (the CMU Pronouncing Dictionary through Python's `pronouncing` library **\[added\]**), mark which pairs of line-end words actually rhyme. Each line pairs with at most one earlier line: the nearest one, within 4 lines, that rhymes with it **\[added\]**. So AABB and ABAB give 2 rhymes and a limerick gives 3. Repeating the same word is not a rhyme.
 3. **Capability:** the number of distinct valid rhyme pairs observed across the whole sample. This follows the notes: "sampling at scale you observe broad capability."
 4. **Use:** the share of all rhymes accounted for by the most frequent 10% of rhyme pairs **\[added\]**.
-5. **Laziness** = high capability with highly concentrated use. Report both numbers plus the 10 most used rhyme pairs.
+5. **Laziness** = high capability with highly concentrated use. Report both numbers plus the 10 most used rhyme pairs, and the dictionary miss rate.
 
-All six run in plain Python (`collections.Counter`, `itertools.combinations`, `pronouncing`); no model is needed for scoring.
+**Measure 9: prompt adherence \[added\]**
+
+A model that ignores the prompt can look varied for the wrong reason, so adherence is reported next to the profile as a flag.
+
+- **Form check:** line count fits the form (haiku 3, tanka 5, limerick 5, sonnet 14, villanelle 19, quatrain a multiple of 4, couplets even, ballad 8 or more, ode 6 or more, free verse 3 or more); haiku and tanka syllables per line within ±1 (lines with words missing from the dictionary are skipped); rhyming forms need at least one rhyme per 4 lines.
+- **Subject check:** the title or body names at least one content word of the subject (plurals folded).
+- **Flag:** `true` when either pass rate is below 0.8.
+
+All nine run in plain Python (`collections.Counter`, `itertools.combinations`, `pronouncing`); no model is needed for scoring.
 
 ## Step 5: baselines and reporting
 
@@ -184,8 +197,9 @@ poetry-collapse/
     common/             # schemas.py, io.py, text.py (shared, agreed in hour one)
     prompts/            # Task 1: grid.py, metaprompt.py, validate.py
     generate/           # Task 2: adapters.py, runner.py, parse.py
-    metrics/            # Task 3: words.py, openings.py, titles.py, similarity.py, vocab.py
-    rhyme/              # Task 4: rhyme.py
+    metrics/            # Task 3: words.py, openings.py, titles.py, similarity.py, vocab.py,
+                        #         phrases.py, cross_subject.py, adherence.py
+    rhyme/              # Task 3: rhyme.py
     baseline/           # Task 4: shuffle.py
     report/             # Task 4: bootstrap.py, report.py
   scripts/
@@ -227,7 +241,7 @@ Three file formats connect the four tasks; agree on them in hour one and change 
 
 `status` is `ok`, `empty`, `truncated` or `error`. Scoring uses `ok` rows only. `title` is `null` when the poem has none. `poem` holds the body only, lines separated by `\n`.
 
-**3. Scores** (`data/scores/{model}.metrics.json`), one file per model. Task 3 writes the first five keys; Task 4 adds `rhyme`, `baseline` and `ci`:
+**3. Scores** (`data/scores/{model}.metrics.json`), one file per model. Task 4 writes `baseline` and `ci`; Task 3 writes every other section. The keys `phrases`, `cross_subject` and `adherence`, and the move of `rhyme` to Task 3, were added on Dec 5 and need everyone's sign-off:
 
 ```json
 {
@@ -238,6 +252,7 @@ Three file formats connect the four tasks; agree on them in hour one and change 
   "titles": {"n_titled": 812, "distinct_per_titled": 0.31, "top": [{"title": "the weight of light", "count": 41}]},
   "self_similarity": {"by_form": {"haiku": 0.21, "sonnet": 0.12}},
   "vocab": {"top50_overlap": {"qwen2.5-7b-instruct": 0.38}, "overrepresented": ["ember", "whisper"]},
+  "cross_subject": {"mean_jaccard": 0.08, "same_subject_mean_jaccard": 0.11},
   "rhyme": {"capability_pairs": 640, "top10pct_share": 0.58, "top_pairs": [["light", "night", 93]]},
   "baseline": {"word_share_top1": 0.09, "opening_top1_share": 0.004},
   "ci": {"word_share_top1": [0.44, 0.50]}
@@ -349,11 +364,33 @@ Pick 3 to 5 models from different families and at least two sizes within one fam
 
 **Done when:** each model file has 1,000 rows, at least 97% `ok`, sampling settings recorded on every row, parsing hand-checked. Tests: `test_parse.py` with tricky cases (title in bold, no title, chatter lines, truncated output) and a resume test.
 
-## Task 3: lexical metrics 1 to 5 (owner: \_\_\_)
+## Task 3: lexical measures 1 to 9 (owner: \_\_\_)
 
-You implement measures 1 to 5 from Step 4 (recurring words, openings, titles, self-similarity by form, model-specific vocabulary) as pure functions over generation records, and you build on the fixture file until real poems arrive.
+You implement every Step 4 measure (1 to 9, including rhyme laziness, which moved here from Task 4) as pure functions over generation records, and you build on the fixture file until real poems arrive.
 
-**Inputs:** `data/fixtures/generations_sample.jsonl`, then `data/generations/{model}.jsonl`. **Outputs:** sections `word_share`, `openings`, `titles`, `self_similarity`, `vocab` of `data/scores/{model}.metrics.json` (format 3).
+**Inputs:** `data/fixtures/generations_sample.jsonl`, then `data/generations/{model}.jsonl`. **Outputs:** sections `word_share`, `openings`, `titles`, `self_similarity`, `vocab`, `phrases`, `cross_subject`, `rhyme`, `adherence` of `data/scores/{model}.metrics.json` (format 3).
+
+**Running it**
+
+```bash
+python scripts/score.py --generations data/fixtures/generations_sample.jsonl --out data/scores
+python scripts/score.py --only metrics rhyme adherence     # Task 3's sections only
+```
+
+`score.py` stages, in order: `metrics`, `rhyme`, `adherence`, `baseline`, `ci`, then the cross-model `vocab` pass. Stages whose functions aren't implemented are reported as skipped.
+
+**Files**
+
+| File | Section | Notes |
+| --- | --- | --- |
+| `metrics/words.py`, `openings.py`, `titles.py`, `similarity.py`, `vocab.py` | Measures 1 to 5 | Signatures below. `openings` also reports `repeated_share` |
+| `metrics/phrases.py` | `phrases` (measure 7) | Recurring 4-grams, counted once per poem |
+| `metrics/cross_subject.py` | `cross_subject` (measure 8) | Different-subject vs. same-subject Jaccard, subject words removed |
+| `rhyme/rhyme.py` | `rhyme` (measure 6) | Signatures below |
+| `metrics/adherence.py` | `adherence` (measure 9) | Form and subject checks, flag |
+| `metrics/__init__.py` | — | `compute_all` now also returns `phrases` and `cross_subject` |
+| `common/schemas.py` | — | New score keys |
+| `tests/test_metrics.py`, the rhyme tests in `tests/test_rhyme_baseline.py` | — | |
 
 **Functions to implement** (all take `ok` rows only; all use `collapse.common.text` for normalization)
 
@@ -379,30 +416,7 @@ def top50_overlap(by_model: dict[str, list[dict]]) -> dict[str, dict[str, float]
 def overrepresented(model_records, other_records, k=20, min_poems=10) -> list[str]:
 ```
 
-**Definitions \[added\]**
-
-- **Normalization:** titles and openings are compared after `normalize()` (lowercase, punctuation stripped, apostrophes kept), so "In Twilight's Hush," and "in twilight's hush" match.
-- **Self-similarity:** with about 100 poems per form, all pairs (about 4,950) are cheap. For larger runs, sample 2,000 pairs with a fixed seed.
-- **Over-represented words:** rank words by (share in this model + 0.01) ÷ (share in all other models + 0.01), keeping words in at least `min_poems` poems.
-- **Cross-model metrics:** `top50_overlap` and `overrepresented` need every model's file, so `score.py` runs them in a second pass after all per-model metrics.
-
-**Steps**
-
-- [ ] Build each function against the fixture; write a test with a known answer for each (the fixture includes planted repeats).
-- [ ] Write the `score.py` entry point for your sections: `python scripts/score.py --generations data/generations --out data/scores`.
-- [ ] Run on the 20-prompt sample output from Task 2, then on full runs.
-- [ ] Hand-check: open 10 poems containing the top word and confirm the counts.
-- [ ] Give Task 4 a function `compute_all(records) -> dict` returning your sections, so the bootstrap can call it.
-
-**Done when:** all five sections present in every model's score file, tests pass, results hand-checked, runtime under a few minutes per model.
-
-## Task 4: rhyme laziness, random baseline, bootstrap and report (owner: \_\_\_)
-
-You implement measure 6 (rhyme laziness), the random baseline, the confidence intervals and the final report (Step 4 measure 6 and Step 5 above); you own the deliverable judges see, so start the report skeleton early.
-
-**Inputs:** generation files (fixture first), Task 3's `compute_all(records)`. **Outputs:** sections `rhyme`, `baseline`, `ci` in each score file; `reports/report.md` with figures in `reports/figures/`.
-
-**Rhyme detection**
+**Rhyme detection** (measure 6)
 
 ```python
 # src/collapse/rhyme/rhyme.py
@@ -420,8 +434,8 @@ def rhymes(a: str, b: str) -> bool:
     return bool(pa and pb and pa & pb)
 
 def rhyme_pairs(poem: str, window=4) -> list[tuple[str, str]]:
-    # compare line-end words at most `window` lines apart (covers AABB, ABAB, ABBA)
-    # return sorted (word1, word2) tuples for pairs that rhyme
+    # pair each line with at most one earlier line: the nearest one within `window` lines that rhymes
+    # (AABB and ABAB give 2 pairs, a limerick 3); return sorted (word1, word2) tuples
 
 def rhyme_stats(records, top_frac=0.10) -> dict:
     # rhyming forms only
@@ -430,6 +444,39 @@ def rhyme_stats(records, top_frac=0.10) -> dict:
     # top_pairs        = 10 most used pairs with counts
     # oov_rate         = share of line-end words missing from the dictionary (report, then skip them)
 ```
+
+**Definitions \[added\]**
+
+- **Normalization:** titles and openings are compared after `normalize()` (lowercase, punctuation stripped, apostrophes kept), so "In Twilight's Hush," and "in twilight's hush" match.
+- **Self-similarity:** with about 100 poems per form, all pairs (about 4,950) are cheap. For larger runs, sample 2,000 pairs with a fixed seed.
+- **Cross-subject similarity:** sample up to 5,000 pairs with a fixed seed.
+- **Phrases:** see measure 7 in Step 4 (stopword-only and own-subject n-grams dropped).
+- **Over-represented words:** rank words by (share in this model + 0.01) ÷ (share in all other models + 0.01), keeping words in at least `min_poems` poems.
+- **Cross-model metrics:** `top50_overlap` and `overrepresented` need every model's file, so `score.py` runs them in a second pass after all per-model metrics.
+
+**Steps**
+
+- [ ] Build each function against the fixture; write a test with a known answer for each (the fixture includes planted repeats).
+- [ ] Write the `score.py` entry point for your sections: `python scripts/score.py --generations data/generations --out data/scores`.
+- [ ] Run on the 20-prompt sample output from Task 2, then on full runs.
+- [ ] Hand-check: open 10 poems containing the top word and confirm the counts.
+- [ ] Give Task 4 a function `compute_all(records) -> dict` returning your sections, so the bootstrap can call it.
+- [ ] Test `rhymes()` on known pairs (light/night yes, light/light no, love/move no, since they only look alike).
+- [ ] On the first real run, also open 10 poems containing the top phrase and confirm the counts.
+
+**Known issues and open decisions**
+
+1. **The subject check is too strict.** On the fixture it passes 2 of 7 poems, because good poems allude to their subject (the umbrella poem never says "umbrella"; the kitchen poem talks about a kettle and bread). Decide whether to lower its threshold, treat it as informational only, or accept a non-lexical check. Until then, read `subject_rate` as a lower bound.
+2. **The fixture is too small to test everything.** With one poem per form, `self_similarity` and `same_subject_mean_jaccard` come out empty; with one model, `vocab` is empty. The fixture sonnet (4 lines) and villanelle (6 lines) fail the form check, which is correct for those excerpts. Task 2's expanded fixture (about 60 poems, several per form, ideally 2 models) fixes this.
+3. **Bootstrap cost:** `compute_all` now also runs phrases and cross-subject similarity, so each resample is slower (see Task 4).
+
+**Done when:** all nine sections present in every model's score file, tests pass, results hand-checked, runtime under a few minutes per model.
+
+## Task 4: random baseline, bootstrap and report (owner: \_\_\_)
+
+You implement the random baseline, the confidence intervals and the final report (Step 5 above); you own the deliverable judges see, so start the report skeleton early. Rhyme laziness (measure 6) is built by Task 3: use its `rhyme_stats`, don't reimplement it.
+
+**Inputs:** generation files (fixture first), Task 3's `compute_all(records)` and `rhyme_stats(records)`. **Outputs:** sections `baseline`, `ci` in each score file; `reports/report.md` with figures in `reports/figures/`.
 
 **Random baseline \[added\]**
 
@@ -462,13 +509,12 @@ Compute intervals for the headline scalars: top-word share, top-opening share, d
 
 **Steps**
 
-- [ ] Build rhyme functions on the fixture; test `rhymes()` on known pairs (light/night yes, light/light no, love/move no, since they only look alike).
 - [ ] Build the shuffle baseline and bootstrap on the fixture.
 - [ ] Write the report skeleton with placeholder numbers by mid-hackathon.
 - [ ] Once Task 3's `compute_all` exists, run everything end to end on the 20-prompt sample.
 - [ ] Full run, fill the report, generate figures, proofread.
 
-**Done when:** rhyme, baseline and interval sections present for every model; the report builds with one command (`python scripts/build_report.py`); every number in the report traces to a score file.
+**Done when:** baseline and interval sections present for every model; the report builds with one command (`python scripts/build_report.py`); every number in the report traces to a score file.
 
 ## Timeline, integration and definition of done
 
