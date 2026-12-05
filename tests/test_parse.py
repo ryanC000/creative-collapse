@@ -96,3 +96,66 @@ def test_runner_resumes(tmp_path, make_gen):
     new = [r for r in rows if r["prompt_id"] != "q1"]
     assert all(r["title"] == "T" and r["poem"] == BODY and r["status"] == "ok" for r in new)
     assert all(r["model"] == "fake" and r["temperature"] == 0.7 and r["top_p"] == 0.9 for r in new)
+
+
+def test_wrapping_quotes_removed():
+    assert clean_body(f'"{BODY}"') == BODY
+
+
+class SequenceClient:
+    def __init__(self, results):
+        self.results = iter(results)
+        self.budgets = []
+
+    def complete(self, prompt, temperature, top_p, max_tokens, system=None):
+        self.budgets.append(max_tokens)
+        result = next(self.results)
+        if isinstance(result, Exception):
+            raise result
+        return result
+
+
+def _cfg():
+    return {"name": "fake", "temperature": 0.7, "top_p": 0.9, "max_tokens": 600}
+
+
+def test_runner_retries_truncated_once(tmp_path):
+    client = SequenceClient([Completion("partial", "length"), Completion(BODY, "stop")])
+    out = tmp_path / "fake.jsonl"
+    run_model(_cfg(), [_prompt(1), _prompt(1)], str(out), client=client)
+    assert client.budgets == [600, 1200]
+    rows = read_jsonl(out)
+    assert len(rows) == 1
+    assert rows[0]["status"] == "ok"
+    assert rows[0]["raw_output"] == BODY
+
+
+def test_runner_keeps_final_empty_status(tmp_path):
+    client = SequenceClient([Completion("", "stop"), Completion("", "stop")])
+    out = tmp_path / "fake.jsonl"
+    run_model(_cfg(), [_prompt(1)], str(out), client=client)
+    assert read_jsonl(out)[0]["status"] == "empty"
+
+
+def test_runner_api_retries_and_continues(tmp_path, monkeypatch):
+    import collapse.generate.runner as runner
+    monkeypatch.setattr(runner, "wait_exponential", lambda **kwargs: lambda state: 0)
+    client = SequenceClient([RuntimeError("offline")] * 3 + [Completion(BODY, "stop")])
+    out = tmp_path / "fake.jsonl"
+    run_model(_cfg(), [_prompt(1), _prompt(2)], str(out), client=client)
+    rows = read_jsonl(out)
+    assert [row["status"] for row in rows] == ["error", "ok"]
+    assert client.budgets == [600] * 4
+    for row in rows:
+        Generation.from_dict(row)
+
+
+def test_runner_repairs_partial_last_row(tmp_path):
+    import pytest
+    out = tmp_path / "fake.jsonl"
+    run_model(_cfg(), [_prompt(1)], str(out), client=FakeClient())
+    with out.open("a") as stream:
+        stream.write('{"prompt_id":')
+    with pytest.warns(UserWarning, match="partial last line"):
+        run_model(_cfg(), [_prompt(1), _prompt(2)], str(out), client=FakeClient())
+    assert [row["prompt_id"] for row in read_jsonl(out)] == ["q1", "q2"]
