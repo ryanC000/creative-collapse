@@ -158,11 +158,13 @@ All nine run in plain Python (`collections.Counter`, `itertools.combinations`, `
 
 Scores are read against a random baseline and against other models, as in the original, where every model sat above the random baseline and some were far more collapsed than others; the output is a profile per model, never a single score.
 
-**Random baseline \[added\]** (the notes don't define it): rebuild each model's 1,000 poems by shuffling words across the whole pooled corpus while keeping each poem's length and line breaks. This keeps the vocabulary and length but removes any tendency to reuse the same words, openings or rhymes together. Run all six measures on it.
+**Random baseline \[added\]** (the notes don't define it): rebuild each model's 1,000 poems by pooling all of that model's words, shuffling them, and refilling every line to its original length (stanza breaks kept; titles shuffled the same way). Each model gets its own baseline. This keeps the model's vocabulary and poem lengths but removes any tendency to reuse the same words, openings or rhymes together. Run the per-model measures (`compute_all` and `rhyme_stats`) on it.
+
+Read it as a **floor**, not as "normal poetry": shuffled text has no grammar, so any real poem, human or model, sits above it. Being above the floor isn't a finding; the findings are how far above it a model sits and how models compare with each other. It is a weak reference for top-word share, since the shuffle keeps the model's vocabulary; compare models' vocabularies for that.
 
 **Optional human baseline \[added\]:** public-domain poems in the same forms. Useful context, with a caveat from the Q&A: human traditions also repeat topics, and our measures can't yet say why LLM poems read as worse.
 
-**Uncertainty \[added\]:** bootstrap the poems (resample 1,000 times) to get 95% intervals for each measure.
+**Uncertainty \[added\]:** bootstrap the poems (resample 1,000 times) to get 95% intervals for each headline number, all computed from the same resamples. A resample holds copies of some poems; a copy never counts as a repeat or as a similar pair (measures compare only poems with different `prompt_id`s).
 
 **Report template**
 
@@ -377,7 +379,7 @@ python scripts/score.py --generations data/fixtures/generations_sample.jsonl --o
 python scripts/score.py --only metrics rhyme adherence     # Task 3's sections only
 ```
 
-`score.py` stages, in order: `metrics`, `rhyme`, `adherence`, `baseline`, `ci`, then the cross-model `vocab` pass. Stages whose functions aren't implemented are reported as skipped.
+`score.py` stages, in order: `metrics`, `rhyme`, `adherence`, `baseline`, `ci`, then the cross-model `vocab` pass. Stages whose functions aren't implemented are reported as skipped. Each stage prints its run time; `--B` sets the number of bootstrap resamples (default 1000).
 
 **Files**
 
@@ -448,7 +450,7 @@ def rhyme_stats(records, top_frac=0.10) -> dict:
 **Definitions \[added\]**
 
 - **Normalization:** titles and openings are compared after `normalize()` (lowercase, punctuation stripped, apostrophes kept), so "In Twilight's Hush," and "in twilight's hush" match.
-- **Self-similarity:** with about 100 poems per form, all pairs (about 4,950) are cheap. For larger runs, sample 2,000 pairs with a fixed seed.
+- **Self-similarity:** with about 100 poems per form, all pairs (about 4,950) are cheap. For larger runs, sample 2,000 pairs with a fixed seed. Only pairs with different `prompt_id`s count, so a bootstrap copy of a poem isn't paired with itself (a copy has Jaccard 1).
 - **Cross-subject similarity:** sample up to 5,000 pairs with a fixed seed.
 - **Phrases:** see measure 7 in Step 4 (stopword-only and own-subject n-grams dropped).
 - **Over-represented words:** rank words by (share in this model + 0.01) ÷ (share in all other models + 0.01), keeping words in at least `min_poems` poems.
@@ -468,7 +470,7 @@ def rhyme_stats(records, top_frac=0.10) -> dict:
 
 1. **The subject check is too strict.** On the old 8-poem fixture it passed 2 of 7 poems, because good poems allude to their subject (the umbrella poem never said "umbrella"; the kitchen poem talked about a kettle and bread). Decide whether to lower its threshold, treat it as informational only, or accept a non-lexical check. Until then, read `subject_rate` as a lower bound.
 2. **Re-check against the expanded fixture.** The old 8-poem fixture (one poem per form, one model) left `self_similarity`, `same_subject_mean_jaccard` and `vocab` empty. The fixture now has 60 poems from 2 models, 3 per form per model and 10 subjects in two forms, so all three can be tested. All 58 `ok` poems pass the form line counts and rhyme check; one haiku line has a word missing from the dictionary ("peepers"), which exercises the skip rule.
-3. **Bootstrap cost:** `compute_all` now also runs phrases and cross-subject similarity, so each resample is slower (see Task 4).
+3. **Bootstrap cost (resolved):** `compute_all` now also runs phrases and cross-subject similarity, so each resample is slower. Task 4 computes every number from one `compute_all` call per resample and caches `normalize`; see Task 4 for the timing.
 
 **Done when:** all nine sections present in every model's score file, tests pass, results hand-checked, runtime under a few minutes per model.
 
@@ -493,11 +495,22 @@ Run `compute_all` and `rhyme_stats` on the shuffled corpus and store the headlin
 
 ```python
 # src/collapse/report/bootstrap.py
+def bootstrap_cis(records, scalars_fn, B=1000, seed=42, alpha=0.05) -> dict[str, tuple[float, float]]:
+    # resample records with replacement B times; call scalars_fn once per resample and return
+    # the 2.5th and 97.5th percentiles of every scalar it returns
 def bootstrap_ci(records, metric_fn, B=1000, seed=42, alpha=0.05) -> tuple[float, float]:
-    # resample records with replacement B times; return the 2.5th and 97.5th percentiles
+    # one scalar; a thin wrapper around bootstrap_cis
+def headline_scalars(sections) -> dict[str, float]:
+    # flattens score sections into the keys of `baseline` and `ci`
 ```
 
-Compute intervals for the headline scalars: top-word share, top-opening share, distinct titles per titled poem, self-similarity for each form (use B = 200 here, since it is slower), and rhyme `top10pct_share`.
+Compute intervals for every headline scalar from the same resamples, so `compute_all` and `rhyme_stats` run once per resample, not once per number. The keys (from `headline_scalars`) are `word_share_top1`, `opening_top1_share`, `opening_repeated_share`, `distinct_per_titled`, `self_sim_<form>` (one per form), `phrase_top1_share`, `cross_subject_jaccard`, `same_subject_jaccard` and `rhyme_top10pct_share`. `baseline` uses the same keys.
+
+Resample plainly: copies of a poem keep their `prompt_id`, and the measures count repeats and similar pairs only across different `prompt_id`s, so copies don't inflate them (`test_bootstrap_copies_are_not_repeats` checks this on 1,000 poems).
+
+**Speed:** about 0.3 to 0.5 s per resample at 1,000 poems, measured on a made-up corpus with `normalize` cached. That is roughly 25 to 40 minutes for 5 models at B = 1000; run with `--B 200` if that's too slow. (The earlier advice to use B = 200 for self-similarity alone no longer applies, since every number comes from the same pass.)
+
+**Small known shifts:** "top share" numbers move up about 0.003 for a varied model, which is normal when bootstrapping a largest share. `distinct_per_titled` moved up about 0.03 on made-up poems that reused the same titles; check it on the M2 sample.
 
 **Report (`reports/report.md`)**
 
@@ -509,9 +522,9 @@ Compute intervals for the headline scalars: top-word share, top-opening share, d
 
 **Steps**
 
-- [ ] Build the shuffle baseline and bootstrap on the fixture.
+- [x] Build the shuffle baseline and bootstrap on the fixture, and run `score.py` end to end on it.
 - [ ] Write the report skeleton with placeholder numbers by mid-hackathon.
-- [ ] Once Task 3's `compute_all` exists, run everything end to end on the 20-prompt sample.
+- [ ] Run everything end to end on the 20-prompt sample from Task 2 (M2); check the stage times and the `distinct_per_titled` interval.
 - [ ] Full run, fill the report, generate figures, proofread.
 
 **Done when:** baseline and interval sections present for every model; the report builds with one command (`python scripts/build_report.py`); every number in the report traces to a score file.
