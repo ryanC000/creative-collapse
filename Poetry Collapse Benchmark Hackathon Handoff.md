@@ -97,7 +97,14 @@ The model under test answers each of the 1,000 frozen prompts once; the original
 **Settings for this benchmark \[added\]**
 
 - **Sampling:** use each model's recommended default temperature and top-p, and record them. Optionally add a temperature sweep (e.g., 0.7 and 1.0) to separate collapse from sampling randomness.
-- **System prompt:** none, or one fixed neutral line used for every model.
+- **System prompt** **\[added\]**: one fixed line, the same for every model, so replies contain only the poem:
+
+  ```text
+  Reply with only the poem. If you give it a title, put the title alone on the first line,
+  followed by a blank line. Do not add any explanation or commentary.
+  ```
+
+  It goes in `system_prompt` in `config/models.yaml` and is sent as a system message (`ChatClient.complete(system=...)`); the 1,000 prompts stay natural user requests. Plain text, not JSON: JSON would push every model to title every poem (measure 3 needs to see which poems get titles), small open-weight models often break JSON on multi-line poems, and `split_title` already reads a short first line followed by a blank line as the title. For a model whose chat template has no system role, put the line at the start of the user message instead and note it in the report.
 - **One poem per prompt**, with no retries beyond fixing empty or truncated outputs.
 - **Title extraction:** if the first line is short and set apart (or the model labels it "Title:"), store it as the title; otherwise the poem has no title.
 - **Versioning:** record the exact model name, version, provider and date. Prefer open-weight models; closed models can be included with that caveat.
@@ -305,7 +312,8 @@ def classify(raw: str, body: str, finish_reason: str) -> str:   # ok | empty | t
 # src/collapse/generate/runner.py
 def run_model(model_cfg: dict, prompts: list[dict], out_path: str, seed=42) -> None:
     # skips prompt_ids already in out_path (resume); retries API errors with tenacity;
-    # appends one record per prompt in format 2
+    # appends one record per prompt in format 2;
+    # sends model_cfg["system_prompt"] on every call: client.complete(..., system=model_cfg["system_prompt"])
 ```
 
 **Title rule (`split_title`) \[added\]:** strip leading and trailing blank lines. If line 1 starts with "Title:", or is wrapped in `**...**` or `#`, or is at most 8 words and followed by a blank line, it is the title. Otherwise `title = None`. Remove markdown markers from the title.
@@ -315,7 +323,7 @@ def run_model(model_cfg: dict, prompts: list[dict], out_path: str, seed=42) -> N
 **`models.yaml` example**
 
 ```yaml
-system_prompt: null            # or one neutral line, same for every model
+system_prompt: "Reply with only the poem. If you give it a title, ..."   # one fixed line for every model (Step 3)
 max_tokens: 600
 models:
   - name: llama-3.1-8b-instruct
@@ -492,7 +500,7 @@ Five checkpoints keep the four tasks in sync; the hours assume a 24-hour hackath
 
 ## Gaps in the source and choices made to fill them
 
-The study is unpublished and known only through lecture notes, so eight points are filled by choices of ours; ask Matthews about them before presenting this as a replication.
+The study is unpublished and known only through lecture notes, so nine points are filled by choices of ours; ask Matthews about them before presenting this as a replication.
 
 | Gap in the notes | Choice made here | Question for Matthews |
 | --- | --- | --- |
@@ -501,6 +509,7 @@ The study is unpublished and known only through lecture notes, so eight points a
 | Meta-prompt wording and generator models | Template in Step 2; one generator model | What did the meta-prompt say, and which models wrote the prompts? |
 | Special instructions in prompts (one source of variation in the notes) | Left out: prompts name only the form and the subject | Which instructions were added, and did they change how collapsed the poems were? |
 | Sampling settings | Each model's defaults, recorded | What temperature and decoding settings were used? |
+| System prompt and output format | One fixed line asking for only the poem, with an optional title on the first line | Was there a system prompt or output-format instruction, and were titles requested? |
 | How self-similarity was measured | Mean pairwise Jaccard within each form | Which similarity measure produced the haiku finding? |
 | How the random baseline was built | Word shuffle preserving length | What was the random baseline? |
 | How rhyme capability was counted | Distinct valid rhyme pairs across the sample, checked with CMU Pronouncing Dictionary | Which rhyming dictionary, and how was "known" vs. "used" defined? |
