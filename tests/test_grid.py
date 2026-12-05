@@ -1,5 +1,7 @@
 """Task 1: grid and split (handoff doc: test_grid.py)."""
 
+import pytest
+
 from collapse.prompts.grid import build_grid, load_forms, load_subjects, split_subjects
 from conftest import CONFIG
 
@@ -38,3 +40,49 @@ def test_split_is_reproducible_with_seed():
     subjects = [f"subject {i}" for i in range(100)]
     assert split_subjects(subjects, seed=42) == split_subjects(subjects, seed=42)
     assert split_subjects(subjects, seed=42) != split_subjects(subjects, seed=7)
+
+
+def test_load_forms_shape_and_aliases():
+    forms = load_forms(CONFIG / "forms.yaml")
+    assert [f["name"] for f in forms][:3] == ["sonnet", "haiku", "rhyming couplets"]  # file order
+    assert all(set(f) == {"name", "rhyming", "aliases"} for f in forms)
+    couplets = next(f for f in forms if f["name"] == "rhyming couplets")
+    assert "couplets" in couplets["aliases"]
+
+
+def test_load_forms_rejects_missing_rhyming(tmp_path):
+    p = tmp_path / "forms.yaml"
+    p.write_text("forms:\n  - name: sonnet\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_forms(p)
+
+
+def test_load_subjects_rejects_duplicates(tmp_path):
+    p = tmp_path / "subjects.yaml"
+    p.write_text("subjects:\n  - a kettle\n  - A Kettle\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_subjects(p)
+
+
+def test_build_grid_pair_ids_are_sequential_and_padded():
+    forms = [{"name": "sonnet", "rhyming": True}, {"name": "haiku", "rhyming": False}]
+    grid = build_grid(forms, ["a kettle", "a bridge"])
+    assert [p["pair_id"] for p in grid] == ["p0001", "p0002", "p0003", "p0004"]
+    assert set(grid[0]) == {"pair_id", "form", "subject", "rhyming"}
+
+
+def test_build_grid_full_size():
+    forms = [{"name": f"form {i}", "rhyming": False} for i in range(10)]
+    grid = build_grid(forms, [f"subject {i}" for i in range(100)])
+    assert len(grid) == 1000 and grid[-1]["pair_id"] == "p1000"
+
+
+def test_split_keeps_input_order():
+    subjects = [f"subject {i:03d}" for i in range(100)]
+    public, heldout = split_subjects(subjects, seed=42)
+    assert public == sorted(public) and heldout == sorted(heldout)
+
+
+def test_split_rounds_heldout_count():
+    public, heldout = split_subjects([f"s{i}" for i in range(9)], heldout_frac=0.2)
+    assert len(heldout) == 2 and len(public) == 7

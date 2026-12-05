@@ -43,6 +43,9 @@ def main() -> None:
         return
 
     gen_cfg = load_yaml(cfg / "generators.yaml")
+    # Top-level sampling settings are defaults; a generator entry may override them.
+    defaults = {k: gen_cfg[k] for k in ("temperature", "top_p", "max_tokens") if k in gen_cfg}
+    gen_cfg["generators"] = [defaults | g for g in gen_cfg["generators"]]
     clients = {g["name"]: ChatClient.from_config(g) for g in gen_cfg["generators"]}
     aliases = {f["name"]: tuple(f.get("aliases", [])) for f in forms}
 
