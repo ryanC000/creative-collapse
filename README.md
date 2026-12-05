@@ -36,6 +36,21 @@ GPT-4.1 mini uses the pinned `gpt-4.1-mini-2025-04-14` snapshot. Exact model ide
 
 Gemini has the lowest CCI in this snapshot. Qwen 3B also has a low score, but only 43.0% of its poems pass the form check. Repeated openings contribute most of every model's CCI under the chosen weights. The larger Qwen and Llama models have higher CCI than their smaller counterparts in this run; this comparison alone does not isolate a model-size effect.
 
+### Recurring phrases
+
+The highest-ranked recurring four-word phrase in each model's [score profile](data/scores/full/) makes the repetition concrete:
+
+| Model | Recurring phrase | Share of poems |
+| --- | --- | ---: |
+| Gemini 2.5 Flash-Lite | “for all to see” | 1.5% |
+| Qwen2.5 3B Instruct | “in the heart of” | 4.4% |
+| GPT-4.1 mini | “beneath the sky so” | 1.9% |
+| Llama 3.1 8B Instruct | “in twilight's hush where” | 5.0% |
+| Llama 3.1 70B Instruct | “in twilight's hush where” | 4.9% |
+| Qwen2.5 72B Instruct | “in the heart of” | 9.4% |
+
+Both size variants within the Qwen and Llama families share their top phrase. Each phrase counts at most once per poem and must recur across different prompt IDs. These are observed shares before baseline normalization. A phrase recurring across prompts does not by itself establish that it recurs across different subjects.
+
 ### Prompt adherence
 
 ![Form and subject adherence by model, with the existing 80 percent flag threshold](reports/figures/adherence_comparison.png)
@@ -44,11 +59,25 @@ Form adherence checks line counts, selected syllable patterns, and minimum rhyme
 
 The scoring pipeline flags a model when **either rate is below 80%**. Every model in this snapshot receives that flag because subject adherence is below the threshold. The CSV's `passes_form_threshold` field applies only to form adherence; `original_adherence_flag` reflects the combined check.
 
+### Where form adherence breaks down
+
+![Form adherence for six models across ten poetic forms, with each cell showing the percentage passing structural checks](reports/figures/form_adherence_heatmap.png)
+
+The averages conceal large differences between forms. Llama 70B passes the villanelle check in **0%** of cases and Llama 8B in **1%**, compared with **97%** for Gemini and **100%** for GPT-4.1 mini. Qwen 3B passes the free-verse and ode checks in **98%** and **99%** of cases, but only **14%** for sonnets and **2%** for villanelles.
+
+Each form has 100 prompts in this run. The checks cover line counts, selected syllable patterns, and minimum rhyme counts; they do not validate every formal requirement, such as a villanelle's full refrain pattern. Values come from `adherence.form_by_form` in the [full-run profiles](data/scores/full/).
+
 ### Recurring vocabulary
 
 ![Each model's most common content word and the share of poems containing it](reports/figures/top_words.png)
 
 “Silent” is the most common content word for Gemini and both Qwen models. GPT-4.1 mini uses “beneath” in 39.3% of its poems. These are per-poem occurrence rates, with each word counted at most once per poem. Vocabulary shares provide context and are not inputs to CCI.
+
+### Does the subject still matter?
+
+For every model, mean content-word Jaccard similarity is higher between poems about the **same subject** than between poems about **different subjects**. Across the six profiles, same-subject means range from **0.056 to 0.079**, compared with **0.015 to 0.024** for different subjects. For example, Llama 70B scores **0.074** for same-subject pairs and **0.015** for different-subject pairs.
+
+Both comparisons use poems in different forms and remove each poem's own subject words before measuring overlap, with up to 5,000 pairs per comparison. This suggests that subject choice still affects vocabulary despite recurring phrases. It does not establish semantic responsiveness or eliminate lexical collapse. These values are reported under `cross_subject` in the [full-run profiles](data/scores/full/) and are not CCI inputs.
 
 ## Collapse index
 
@@ -120,17 +149,18 @@ python scripts/score.py \
 
 This quickstart omits bootstrap resampling. Add the `ci` stage or omit `--only` to compute intervals as well.
 
-Regenerate all three README graphs from the final CSV:
+Regenerate all four README graphs from the final CSV and full-run score profiles:
 
 ```bash
 python scripts/plot_results.py
 ```
 
-To use a different compatible results CSV or output directory:
+To use a different compatible results CSV, matching profile directory, or output directory:
 
 ```bash
 python scripts/plot_results.py \
   --input reports/final_scores.csv \
+  --scores data/scores/full \
   --out reports/figures
 ```
 
