@@ -1,20 +1,124 @@
-# Task 1 owns this file. TODO: 100 concrete, varied subjects (have a teammate review once).
+# Task 1 owns this file: 100 concrete, varied subjects (Step 1 of the handoff doc).
+# STATUS: draft, needs one teammate review.
 #
-# Rules (Step 1 of the handoff doc):
-#   * draw from varied domains: nature, cities, work, family, science, history, objects, emotions
-#   * avoid subjects that invite a known word ("light"): no sunset, candle(light), dawn, stars
+# Rules:
+#   * varied domains: nature, cities, work, family, science, history, objects, emotions
+#   * avoid subjects that invite a known word: no light/sun/sunset/dawn/candle/stars/moon/
+#     night, nor time/hush/whisper/weight (recurring words in the original study)
+#   * no form names (ode, ballad, ...) inside a subject: validation looks for them
+#   * every subject needs at least one content word (3+ letters, not a stopword)
 #   * the 80 public / 20 held-out split is made in code with a fixed seed
-#     (grid.split_subjects).
+#     (grid.split_subjects), by position in this list. Reordering or editing the list
+#     changes which subjects are held out; tests/test_fixture_prompts.py checks that the
+#     committed fixture uses public subjects only.
 #   * OPEN DECISION: this file reveals the held-out subjects. Before the repo goes public,
 #     consider moving them to config/subjects_heldout.yaml (already in .gitignore).
-#
-# Starter examples (the fixture prompts use these) - extend to 100:
 subjects:
-  - a broken umbrella
-  - a subway platform
-  - a grandmother's kitchen
-  - a lost library card
-  - a parking garage at noon
+  # nature
+  - a tide pool after a storm
+  - a fallen oak across a trail
+  - mushrooms on a rotting log
+  - a heron in a drainage ditch
+  - a dry riverbed
+  - a wasp nest under the eaves
+  - frost on a car windshield
+  - a mountain switchback
+  - an overgrown vacant lot
+  - crows on a power line
+  - a pumpkin patch in October
+  - a rockslide on a highway
   - a beekeeper's gloves
+  # cities
+  - a subway platform
+  - a parking garage at noon
+  - a laundromat on a Sunday
+  - a bus stop in the rain
+  - a rooftop water tank
+  - a food truck line
+  - a pigeon on a statue
+  - a closed-down video rental store
+  - a fire escape
+  - a corner bodega cat
+  - graffiti on a freight train
+  - an elevator that is out of order
   - a ferry crossing
+  # work
+  - a hospital shift change
+  - a fishing boat's crew
+  - a forklift in a warehouse
+  - a teacher grading papers
+  - a retiring mail carrier
+  - a job interview
+  - a restaurant dishwasher
+  - a construction crane
+  - an office printer jam
+  - a farmer's ledger
+  - a plumber's toolbox
+  - a cashier's last day
+  # family
+  - a grandmother's kitchen
+  - a first driving lesson
+  - a hand-me-down coat
+  - a father's handwriting on a recipe card
+  - a family road trip
+  - a crowded holiday table
+  - a baby's first tooth
+  - moving a parent into assisted living
+  - an empty nest
+  - an argument between twins
+  - an adopted dog
+  - a wedding toast gone wrong
+  - teaching a child to swim
+  # science
+  - a fruit fly in a lab jar
+  - a microscope slide of pond water
+  - the periodic table
+  - plate tectonics
+  - a weather balloon
+  - a vaccine trial
+  - a particle collider
+  - a seed vault in the Arctic
+  - a fossil of a fern
+  - DNA replication
+  - a broken thermometer
+  - baking soda and vinegar
+  # history
+  - the Dust Bowl
+  - a Roman aqueduct
+  - a wartime ration book
+  - the first transatlantic telegraph cable
+  - a shipwreck off Cape Hatteras
+  - the Great Molasses Flood
+  - a typewriter in a newsroom
+  - the Berlin Wall coming down
+  - a pioneer wagon wheel
+  - a punch-card computer
+  - a census record from 1880
+  - a mourning brooch from the 1860s
+  # objects
+  - a broken umbrella
+  - a rusty bicycle chain
   - a cracked phone screen
+  - a dented saucepan
+  - a pair of mismatched socks
+  - a vending machine that eats coins
+  - a tangle of charging cables
+  - a jar of buttons
+  - a lost glove on a fence post
+  - a garden hose
+  - a paper map folded wrong
+  - a pencil sharpener
+  - a lost library card
+  # emotions
+  - jealousy at a wedding
+  - boredom in a waiting room
+  - homesickness
+  - embarrassment at a school play
+  - relief after a diagnosis
+  - envy of a neighbor's garden
+  - stage fright
+  - guilt over a forgotten birthday
+  - nostalgia for a demolished school
+  - pride in a first paycheck
+  - awkward silence on a first date
+  - grief for a pet goldfish
