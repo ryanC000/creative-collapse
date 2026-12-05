@@ -7,6 +7,8 @@ Rules (handoff doc, Step 4 'Preprocessing'):
     to single spaces.
   * stopwords are removed for word-frequency measures only (content_words); openings and
     rhymes keep them (use tokenize).
+  * singular/plural matching (subject words in prompts, adherence, phrases and the
+    cross-subject filter) uses word_variants, so every module folds plurals the same way.
 """
 
 from __future__ import annotations
@@ -38,6 +40,27 @@ def body_lines(poem: str) -> list[str]:
 def content_words(text: str, min_len: int = 3) -> list[str]:
     """Tokens with stopwords and words shorter than `min_len` letters removed."""
     return [t for t in tokenize(text) if len(t) >= min_len and t not in STOPWORDS]
+
+
+def word_variants(word: str) -> set[str]:
+    """The word plus the singular forms it could be a plural of. Over-generating is
+    harmless here: two words match when their variant sets overlap."""
+    out = {word}
+    if word.endswith("ies") and len(word) > 4:
+        out.add(word[:-3] + "y")          # cities -> city
+    if word.endswith("men") and len(word) > 4:
+        out.add(word[:-3] + "man")        # firemen -> fireman
+    if word.endswith("es") and len(word) > 4:
+        out.add(word[:-2])                # potatoes -> potato, boxes -> box
+    if word.endswith("s") and not word.endswith(("ss", "us", "is")) and len(word) > 3:
+        out.add(word[:-1])                # frogs -> frog, shoes -> shoe
+    return out
+
+
+def variants(words) -> set[str]:
+    """Every variant (word_variants) of every word: the set to match other words against.
+    A word w matches when word_variants(w) & variants(words) is non-empty."""
+    return set().union(*(word_variants(w) for w in words)) if words else set()
 
 
 # Standard English stopword list (NLTK's, with contractions in normalized form).

@@ -1,4 +1,4 @@
-"""Task 4: rhyme laziness, shuffled baseline, bootstrap."""
+"""Rhyme laziness (Task 3); shuffled baseline and bootstrap (Task 4)."""
 
 from collections import Counter
 
@@ -40,6 +40,12 @@ def test_rhyme_stats_uses_rhyming_forms_only():
     assert stats["top_pairs"][0][2] == 2
     assert 0.0 < stats["top10pct_share"] <= 1.0
     assert 0.0 <= stats["oov_rate"] <= 1.0
+
+
+def test_rhyme_stats_counts_each_pair_once_per_poem():
+    refrain = "I saw the light\nand then the night\nI saw the light\nand then the night"
+    stats = rhyme_stats([gen(refrain, form="quatrain")])
+    assert stats["top_pairs"] == [["light", "night", 1]]
 
 
 # --- baseline ---------------------------------------------------------------------------

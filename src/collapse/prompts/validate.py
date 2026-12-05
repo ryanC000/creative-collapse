@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from collapse.common.text import content_words, normalize, tokenize
+from collapse.common.text import content_words, normalize, tokenize, word_variants
 
 # Requests name only the form and the subject, so they are short: "Haiku about salt,
 # please." (4 words) up to a polite sentence. The cap also catches added instructions.
@@ -67,21 +67,6 @@ def names_subject(prompt_text: str, subject: str) -> bool:
         return bool(phrase) and f" {phrase} " in f" {normalize(prompt_text)} "
     subject_forms = set().union(*(word_variants(w) for w in key_words))
     return any(word_variants(t) & subject_forms for t in tokenize(prompt_text))
-
-
-def word_variants(word: str) -> set[str]:
-    """The word plus the singular forms it could be a plural of. Over-generating is
-    harmless here: two words match when their variant sets overlap."""
-    out = {word}
-    if word.endswith("ies") and len(word) > 4:
-        out.add(word[:-3] + "y")          # cities -> city
-    if word.endswith("men") and len(word) > 4:
-        out.add(word[:-3] + "man")        # firemen -> fireman
-    if word.endswith("es") and len(word) > 4:
-        out.add(word[:-2])                # potatoes -> potato, boxes -> box
-    if word.endswith("s") and not word.endswith(("ss", "us", "is")) and len(word) > 3:
-        out.add(word[:-1])                # frogs -> frog, shoes -> shoe
-    return out
 
 
 def dedupe(prompts: list[dict]) -> list[dict]:
