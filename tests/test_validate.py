@@ -106,12 +106,28 @@ def test_subject_stopwords_do_not_count():
 
 
 def test_length_boundaries_inclusive():
-    eight = "Villanelle about a broken umbrella, please, thank you."
-    assert len(eight.split()) == 8 and is_valid(eight, "villanelle", "a broken umbrella")
-    seven = "Villanelle about a broken umbrella, please, thanks!"
-    assert len(seven.split()) == 7 and not is_valid(seven, "villanelle", "a broken umbrella")
-    eighty = "Write a villanelle about a broken umbrella " + "please " * 73
-    assert len(eighty.split()) == 80 and is_valid(eighty, "villanelle", "a broken umbrella")
+    four = "Villanelle about frogs, please."
+    assert len(four.split()) == 4 and is_valid(four, "villanelle", "frogs")
+    three = "Villanelle about frogs."
+    assert len(three.split()) == 3 and not is_valid(three, "villanelle", "frogs")
+    cap = "Write a villanelle about frogs " + "please " * 20
+    assert len(cap.split()) == 25 and is_valid(cap, "villanelle", "frogs")
+    assert not is_valid(cap + "now", "villanelle", "frogs")
+
+
+@pytest.mark.parametrize("text, form, subject", [
+    ("Write a haiku about salt.", "haiku", "salt"),
+    ("Can you write me a sonnet about dogs?", "sonnet", "dogs"),
+    ("Frogs - could I get a villanelle about them?", "villanelle", "frogs"),
+])
+def test_simple_requests_are_valid(text, form, subject):
+    assert is_valid(text, form, subject)
+
+
+def test_metaprompt_asks_for_form_and_subject_only():
+    text = render_metaprompt("villanelle", "frogs")
+    assert "special instruction" not in text
+    assert "Mention only the form and the subject" in text
 
 
 def test_dedupe_is_exact_match_only():

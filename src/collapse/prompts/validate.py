@@ -6,8 +6,10 @@ import re
 
 from collapse.common.text import content_words, normalize, tokenize
 
-MIN_WORDS = 8
-MAX_WORDS = 80
+# Requests name only the form and the subject, so they are short: "Haiku about salt,
+# please." (4 words) up to a polite sentence. The cap also catches added instructions.
+MIN_WORDS = 4
+MAX_WORDS = 25
 
 
 def is_valid(prompt_text: str, form: str, subject: str, aliases: tuple[str, ...] = ()) -> bool:

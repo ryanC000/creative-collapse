@@ -7,12 +7,15 @@ import re
 
 from collapse import DEFAULT_SEED
 
-# Template from Step 2 of the handoff doc ([added]: the original wording isn't in the notes).
+# [added] The original wording isn't in the notes. Changed from the handoff doc's draft:
+# the request names only the form and the subject - no tone, length or audience
+# instructions - so prompts vary in phrasing only, not in what they ask for.
 METAPROMPT = """\
 Write one request that a person might type to an AI assistant asking for a poem.
 The poem must be a {form} about {subject}.
-Write it the way a real user would: you may mention the subject before or after the form,
-use casual or formal wording, and add at most one special instruction (tone, length, audience).
+Write it the way a real user would: casual or formal wording, with the form and the subject
+in either order. Mention only the form and the subject: add no tone, length, audience or
+other instructions.
 Return only the request."""
 
 # Sampling defaults for generator calls; generators.yaml values override them.
