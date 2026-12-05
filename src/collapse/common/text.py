@@ -14,12 +14,15 @@ Rules (handoff doc, Step 4 'Preprocessing'):
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 
 _APOSTROPHES = str.maketrans({"’": "'", "‘": "'", "ʼ": "'", "`": "'"})
 # Anything that is not a letter/digit, whitespace or apostrophe; plus underscore.
 _PUNCT = re.compile(r"[^\w\s']|_")
 
 
+# Cached: the bootstrap scores the same poems ~1,000 times (pure str -> str, so safe).
+@lru_cache(maxsize=1 << 17)
 def normalize(text: str) -> str:
     """'In Twilight’s Hush,' -> "in twilight's hush"."""
     text = _PUNCT.sub(" ", text.translate(_APOSTROPHES).lower())

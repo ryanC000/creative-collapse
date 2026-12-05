@@ -14,6 +14,7 @@ Sections whose functions are not implemented yet are reported as skipped.
 from __future__ import annotations
 
 import argparse
+import time
 from collections import defaultdict
 from pathlib import Path
 
@@ -36,18 +37,20 @@ def load_by_model(path: Path) -> dict[str, list[dict]]:
 
 def run_stage(name: str, model: str, fn):
     try:
+        start = time.perf_counter()
         result = fn()
-        print(f"  [{model}] {name}: ok")
+        print(f"  [{model}] {name}: ok ({time.perf_counter() - start:.1f}s)")
         return result
     except NotImplementedError as e:
         print(f"  [{model}] {name}: skipped ({e})")
         return None
 
 
-def per_model(model: str, records: list[dict], out_dir: Path, stages: set[str], seed: int) -> None:
+def per_model(model: str, records: list[dict], out_dir: Path, stages: set[str], seed: int,
+              B: int = 1000) -> None:
     from collapse.metrics import compute_all
     from collapse.metrics.adherence import adherence_stats
-    from collapse.report.bootstrap import bootstrap_ci, headline_scalars
+    from collapse.report.bootstrap import bootstrap_cis, headline_scalars
     from collapse.rhyme.rhyme import rhyme_stats
     from collapse.baseline.shuffle import shuffled_corpus
 
@@ -62,26 +65,19 @@ def per_model(model: str, records: list[dict], out_dir: Path, stages: set[str], 
             sections["rhyme"] = rhyme
     if "adherence" in stages:
         sections["adherence"] = run_stage("adherence", model, lambda: adherence_stats(records))
+    if stages & {"baseline", "ci"}:
+        def scalars(rs: list[dict]) -> dict[str, float]:
+            """Every headline number for one set of records, from one compute_all call."""
+            return headline_scalars({**compute_all(rs), "rhyme": rhyme_stats(rs)})
+
     if "baseline" in stages:
-        def baseline():
-            shuffled = shuffled_corpus(records, seed=seed)
-            return headline_scalars({**compute_all(shuffled), "rhyme": rhyme_stats(shuffled)})
-        b = run_stage("baseline", model, baseline)
+        b = run_stage("baseline", model, lambda: scalars(shuffled_corpus(records, seed=seed)))
         if b is not None:
             sections["baseline"] = b
     if "ci" in stages:
         def ci():
-            def scalar(name):
-                def fn(rs):
-                    secs = compute_all(rs)
-                    if name.startswith("rhyme_"):
-                        secs["rhyme"] = rhyme_stats(rs)
-                    return headline_scalars(secs).get(name, float("nan"))
-                return fn
-            # TODO(Task 4): self_sim_<form> intervals with B=200; this loop recomputes all
-            # metrics per resample, so optimize before the full run.
-            names = ["word_share_top1", "opening_top1_share", "distinct_per_titled", "rhyme_top10pct_share"]
-            return {n: list(bootstrap_ci(records, scalar(n), seed=seed)) for n in names}
+            cis = bootstrap_cis(records, scalars, B=B, seed=seed)
+            return {name: list(lo_hi) for name, lo_hi in cis.items()}
         c = run_stage("ci", model, ci)
         if c is not None:
             sections["ci"] = c
@@ -111,6 +107,7 @@ def main() -> None:
     ap.add_argument("--out", default="data/scores")
     ap.add_argument("--only", nargs="+", choices=STAGES, help="run only these sections")
     ap.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    ap.add_argument("--B", type=int, default=1000, help="bootstrap resamples for the ci stage")
     args = ap.parse_args()
 
     stages = set(args.only or STAGES)
@@ -120,7 +117,10 @@ def main() -> None:
         raise SystemExit(f"no generation records found in {args.generations}")
 
     for model, records in by_model.items():
-        per_model(model, records, out_dir, stages, args.seed)
+        if not records:
+            print(f"  [{model}] no ok rows: skipped")
+            continue
+        per_model(model, records, out_dir, stages, args.seed, args.B)
     if "vocab" in stages:
         cross_model(by_model, out_dir)
 

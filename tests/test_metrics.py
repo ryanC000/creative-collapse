@@ -79,13 +79,21 @@ def test_jaccard():
 
 
 def test_self_similarity_by_form():
-    recs = [gen("frost on the window", form="haiku"), gen("frost on the window", form="haiku"),
-            gen("river stones gather", form="sonnet"), gen("copper kettle hums", form="sonnet"),
-            gen("lonely ode poem", form="ode")]
+    recs = [gen("frost on the window", form="haiku", i=1), gen("frost on the window", form="haiku", i=2),
+            gen("river stones gather", form="sonnet", i=3), gen("copper kettle hums", form="sonnet", i=4),
+            gen("lonely ode poem", form="ode", i=5)]
     sims = self_similarity_by_form(recs)
     assert sims["haiku"] == pytest.approx(1.0)
     assert sims["sonnet"] == pytest.approx(0.0)
     assert "ode" not in sims  # fewer than 2 poems
+
+
+def test_self_similarity_skips_copies_of_a_poem():
+    """A bootstrap resample holds copies (same prompt_id); a copy must not pair with itself."""
+    a = gen("river stones gather", form="sonnet", i=1)
+    b = gen("copper kettle hums river", form="sonnet", i=2)
+    assert self_similarity_by_form([a, a, b, b]) == self_similarity_by_form([a, b])
+    assert self_similarity_by_form([a, a]) == {}  # one poem, copied: no pair left
 
 
 # --- 5. vocabulary ----------------------------------------------------------------------

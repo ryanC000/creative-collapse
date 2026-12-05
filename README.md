@@ -17,10 +17,11 @@ The full plan, data contracts and per-task specs are in
 | Prompts | **Done.** 1,000 prompts frozen (800 public, 200 held out) |
 | Generation runner | **Code done.** Only a 100-poem pilot has been generated, from Claude Haiku, which can't be a model under test (it wrote the prompts) |
 | Measures | **Done.** All nine measures, including rhyme, merged to `main` on Dec 5; tested on the 60-poem fixture |
-| Baseline, bootstrap, report | **Not started** |
+| Baseline, bootstrap | **Done** (PR #5). `baseline` and `ci` sections written on the fixture; waiting on real poems for the M2 and full runs |
+| Report | **Not started** |
 | Fixture | **Done.** 60 poems from 2 models (see Data contracts) |
 
-`pytest`: 148 passed, 3 skipped (Task 4's `shuffled_corpus` and `bootstrap_ci`).
+`pytest`: 156 passed, 0 skipped.
 
 ## Remaining work
 
@@ -88,19 +89,26 @@ The biggest job, mostly waiting on compute, so start right away.
 
 ### Teammate 3: Baseline, bootstrap and scoring pipeline
 
-- [ ] Implement `shuffled_corpus` (`baseline/shuffle.py`).
-- [ ] Implement `bootstrap_ci` with the duplicate fix. Bootstrap resamples contain copies
+- [x] Implement `shuffled_corpus` (`baseline/shuffle.py`).
+- [x] Implement `bootstrap_ci` with the duplicate fix. Bootstrap resamples contain copies
   of the same poem, and a copy must not count as a repeat: on 1,000 poems with no repeated
   opening, the naive count gives about 0.63 instead of 0. Add that as a test.
   (The measures already count repeated openings, phrases and titles only across different
-  `prompt_id`s, so `bootstrap_ci` can resample plainly; the test checks that it holds.)
-- [ ] **Speed:** compute every number in one pass per resample, instead of rerunning
-  `compute_all` 1,000 times per number (the current `ci` stage in `score.py` does that).
-  Profile before M3.
-- [ ] **Coverage:** extend `headline_scalars()` with the new numbers (`repeated_share`,
+  `prompt_id`s, so `bootstrap_ci` can resample plainly; the test checks that it holds.
+  Self-similarity now also skips pairs with the same `prompt_id`, since a copy paired
+  with itself scores 1.)
+- [x] **Speed:** compute every number in one pass per resample, instead of rerunning
+  `compute_all` 1,000 times per number (`bootstrap_cis`). Profiled on a made-up
+  1,000-poem corpus: about 0.3–0.5 s per resample, so roughly 25–40 min for 5 models at
+  B=1000. Use `--B 200` if that's too slow.
+- [x] **Coverage:** extend `headline_scalars()` with the new numbers (`repeated_share`,
   phrase share, cross-subject and same-subject Jaccard). Use `.get()` so
   `test_headline_scalars` still passes.
-- [ ] Run `score.py` end to end on the fixture, then on the M2 sample, then on the full run.
+- [x] Run `score.py` end to end on the fixture.
+- [ ] Run it on the M2 sample. Check the stage times it prints, and check that
+  `distinct_per_titled`'s interval is centered on its value (it read about 0.03 high on
+  made-up poems that reused the same titles).
+- [ ] Run it on the full M3 run.
 
 ### Teammate 4: Report and release
 
@@ -115,6 +123,8 @@ The biggest job, mostly waiting on compute, so start right away.
   this as a replication.
 - [ ] **Before the repo goes public:** move the 20 held-out subjects out of
   `config/subjects.yaml` into the gitignored `config/subjects_heldout.yaml`.
+- [ ] **Before the repo goes public:** purge `data/prompts/prompts_heldout.jsonl` and
+  `data/prompts/progress.jsonl` from the git history (e.g. `git filter-repo`).
 
 ## Setup (Python 3.11+)
 
@@ -156,7 +166,9 @@ another task calls, tell the team.
 - `metrics/__init__.py`: `compute_all(records)`, which combines Task 3's functions
   for Task 4's bootstrap.
 - `report/bootstrap.py`: `headline_scalars()`, which defines the key names used in
-  the `baseline` and `ci` sections.
+  the `baseline` and `ci` sections: `word_share_top1`, `opening_top1_share`,
+  `opening_repeated_share`, `distinct_per_titled`, `self_sim_<form>`, `phrase_top1_share`,
+  `cross_subject_jaccard`, `same_subject_jaccard`, `rhyme_top10pct_share`.
 
 ## Pipeline: one command per stage
 
@@ -179,6 +191,7 @@ then the cross-model `vocab` pass. Run a subset with `--only`, e.g.
 `--only metrics rhyme adherence` (Task 3) or `--only baseline ci` (Task 4). Stages that
 aren't implemented yet print `skipped` instead of crashing. To develop on the fixture:
 `python scripts/score.py --generations data/fixtures/generations_sample.jsonl --out data/scores`.
+Each stage prints its run time; `--B` sets the number of bootstrap resamples (default 1000).
 
 ## Data contracts
 
@@ -235,7 +248,8 @@ All measures use `ok` rows only and the shared preprocessing in `collapse.common
 - **Plurals** are folded the same way everywhere (`common.text.word_variants`): the
   prompt check, the subject check, the phrase filter and the cross-subject filter.
 - **Copies are not repeats:** repeated openings, phrases and titles count only across
-  different `prompt_id`s, so bootstrap resamples don't invent repeats.
+  different `prompt_id`s, and self-similarity pairs only poems with different
+  `prompt_id`s, so bootstrap resamples don't invent repeats or similarity.
 - **No structural measure:** forms differ by design (haiku vs. sonnet), so line and
   stanza counts aren't a fair collapse signal.
 
@@ -257,17 +271,18 @@ the prompt can look varied for the wrong reason.
    allude to their subject instead of naming it. Read `subject_rate` as a lower bound
    until the team decides how to handle it (lower threshold, informational only, or a
    non-lexical check).
-2. Bootstrap is slower now that `compute_all` also runs phrases and cross-subject
-   similarity; Task 4 should profile before the full run.
-3. Not yet checked on real output: open 10 poems containing the top word and top phrase
+2. Not yet checked on real output: open 10 poems containing the top word and top phrase
    from the first real run and confirm the counts.
 
 ## Conventions
 
 - Every random step takes `seed` (default `collapse.DEFAULT_SEED = 42`).
 - Every script takes `--config` and `--out`.
-- **Never commit** `data/generations/` or `prompts_heldout.jsonl` (already in
-  `.gitignore`), per the original study's release policy. API keys go in environment
+- **Never commit** `data/generations/` (already in `.gitignore`), per the original
+  study's release policy. `data/prompts/prompts_heldout.jsonl` and
+  `data/prompts/progress.jsonl` are committed so the team shares one prompt set; they
+  hold the held-out prompts, so remove them from the git history before the repo goes
+  public. API keys go in environment
   variables named by `api_key_env` in the configs, never in files.
 - One branch per teammate (`task3-metrics`, `task2-generation`, `task4-baseline`,
   `task4-report`; see Remaining work). Merge to `main` only with `pytest` passing.
