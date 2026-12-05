@@ -3,9 +3,10 @@
     python scripts/score.py --generations data/generations --out data/scores
     python scripts/score.py --generations data/fixtures/generations_sample.jsonl
     python scripts/score.py --only metrics          # Task 3's sections only
-    python scripts/score.py --only rhyme baseline   # Task 4's sections only
+    python scripts/score.py --only metrics rhyme adherence   # Task 3's sections only
+    python scripts/score.py --only baseline ci               # Task 4's sections only
 
-Pass 1 (per model): metrics (Task 3), rhyme / baseline / ci (Task 4).
+Pass 1 (per model): metrics / rhyme / adherence (Task 3), baseline / ci (Task 4).
 Pass 2 (cross-model): vocab (Task 3).
 Sections whose functions are not implemented yet are reported as skipped.
 """
@@ -20,7 +21,7 @@ from collapse import DEFAULT_SEED
 from collapse.common.io import read_jsonl, update_json
 from collapse.common.schemas import ok_only
 
-STAGES = ("metrics", "rhyme", "baseline", "ci", "vocab")
+STAGES = ("metrics", "rhyme", "adherence", "baseline", "ci", "vocab")
 
 
 def load_by_model(path: Path) -> dict[str, list[dict]]:
@@ -45,6 +46,7 @@ def run_stage(name: str, model: str, fn):
 
 def per_model(model: str, records: list[dict], out_dir: Path, stages: set[str], seed: int) -> None:
     from collapse.metrics import compute_all
+    from collapse.metrics.adherence import adherence_stats
     from collapse.report.bootstrap import bootstrap_ci, headline_scalars
     from collapse.rhyme.rhyme import rhyme_stats
     from collapse.baseline.shuffle import shuffled_corpus
@@ -58,6 +60,8 @@ def per_model(model: str, records: list[dict], out_dir: Path, stages: set[str], 
         rhyme = run_stage("rhyme", model, lambda: rhyme_stats(records))
         if rhyme is not None:
             sections["rhyme"] = rhyme
+    if "adherence" in stages:
+        sections["adherence"] = run_stage("adherence", model, lambda: adherence_stats(records))
     if "baseline" in stages:
         def baseline():
             shuffled = shuffled_corpus(records, seed=seed)
@@ -82,7 +86,7 @@ def per_model(model: str, records: list[dict], out_dir: Path, stages: set[str], 
         if c is not None:
             sections["ci"] = c
 
-    update_json(out, sections)
+    update_json(out, {k: v for k, v in sections.items() if v is not None})
 
 
 def cross_model(by_model: dict[str, list[dict]], out_dir: Path) -> None:

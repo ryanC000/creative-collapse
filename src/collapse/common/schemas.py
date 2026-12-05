@@ -90,8 +90,11 @@ class Generation(_Record):
 
 
 # Format 3: data/scores/{model}.metrics.json. Top-level keys and who writes them.
-SCORE_KEYS_TASK3 = ("word_share", "openings", "titles", "self_similarity", "vocab")
-SCORE_KEYS_TASK4 = ("rhyme", "baseline", "ci")
+SCORE_KEYS_TASK3 = (
+    "word_share", "openings", "titles", "self_similarity", "vocab",
+    "phrases", "cross_subject", "rhyme", "adherence",
+)
+SCORE_KEYS_TASK4 = ("baseline", "ci")
 SCORE_KEYS = ("model", "n_poems", *SCORE_KEYS_TASK3, *SCORE_KEYS_TASK4)
 
 

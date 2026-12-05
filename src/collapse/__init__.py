@@ -7,8 +7,8 @@ Subpackages, by owner (see the handoff doc):
     common/    shared - schemas, io, text (agreed at M0; change only with everyone's sign-off)
     prompts/   Task 1 - form x subject grid, meta-prompt, validation
     generate/  Task 2 - model adapters, generation runner, output parsing
-    metrics/   Task 3 - measures 1-5
-    rhyme/     Task 4 - measure 6 (rhyme laziness)
+    metrics/   Task 3 - measures 1-5 and 7-9
+    rhyme/     Task 3 - measure 6 (rhyme laziness)
     baseline/  Task 4 - random (shuffled) baseline
     report/    Task 4 - bootstrap intervals and report
 """
