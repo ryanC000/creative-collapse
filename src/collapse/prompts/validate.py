@@ -53,7 +53,9 @@ def names_form(prompt_text: str, form: str, aliases: tuple[str, ...] = ()) -> bo
 
 
 def names_subject(prompt_text: str, subject: str) -> bool:
-    """True if the prompt shares at least one content word with the subject.
+    """True if the prompt shares at least one content word with the subject, allowing
+    singular/plural differences ("frogs" ~ "frog", "potatoes" ~ "potato",
+    "firemen" ~ "fireman").
 
     A subject made only of stopwords or short words (unlikely) must appear as a phrase.
     """
@@ -61,7 +63,23 @@ def names_subject(prompt_text: str, subject: str) -> bool:
     if not key_words:
         phrase = normalize(subject)
         return bool(phrase) and f" {phrase} " in f" {normalize(prompt_text)} "
-    return bool(key_words & set(tokenize(prompt_text)))
+    subject_forms = set().union(*(word_variants(w) for w in key_words))
+    return any(word_variants(t) & subject_forms for t in tokenize(prompt_text))
+
+
+def word_variants(word: str) -> set[str]:
+    """The word plus the singular forms it could be a plural of. Over-generating is
+    harmless here: two words match when their variant sets overlap."""
+    out = {word}
+    if word.endswith("ies") and len(word) > 4:
+        out.add(word[:-3] + "y")          # cities -> city
+    if word.endswith("men") and len(word) > 4:
+        out.add(word[:-3] + "man")        # firemen -> fireman
+    if word.endswith("es") and len(word) > 4:
+        out.add(word[:-2])                # potatoes -> potato, boxes -> box
+    if word.endswith("s") and not word.endswith(("ss", "us", "is")) and len(word) > 3:
+        out.add(word[:-1])                # frogs -> frog, shoes -> shoe
+    return out
 
 
 def dedupe(prompts: list[dict]) -> list[dict]:

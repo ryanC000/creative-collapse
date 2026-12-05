@@ -186,3 +186,25 @@ def test_assign_generators_order_depends_on_seed():
 def test_assign_generators_needs_a_generator():
     with pytest.raises(ValueError):
         assign_generators([{"pair_id": "p1"}], [])
+
+
+@pytest.mark.parametrize("prompt, subject", [
+    ("Could you write me a haiku about a frog sitting by the pond?", "frogs"),
+    ("Could you write me a haiku about the frogs singing by the pond?", "frog"),
+    ("Write a haiku about a single potato left in the bag, please.", "potatoes"),
+    ("Write a haiku about a pair of muddy shoes by the back door.", "shoes"),
+    ("Write a haiku about a fireman coming home after a long shift.", "firemen"),
+    ("Write a haiku about a city waking up on a Monday morning.", "cities"),
+    ("Write a haiku about the boxes stacked up in my old garage.", "box"),
+])
+def test_subject_matches_singular_and_plural(prompt, subject):
+    assert is_valid(prompt, "haiku", subject)
+
+
+@pytest.mark.parametrize("prompt, subject", [
+    ("Write a haiku about a quiet game of checkers in the park.", "chess"),
+    ("Write a haiku about the long bus ride home from school today.", "us"),
+    ("Write a haiku about an old shoemaker and his wooden bench.", "shoes"),
+])
+def test_subject_variants_do_not_overmatch(prompt, subject):
+    assert not is_valid(prompt, "haiku", subject)
