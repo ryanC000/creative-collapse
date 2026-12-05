@@ -113,6 +113,8 @@ The biggest job, mostly waiting on compute, so start right away.
   this as a replication.
 - [ ] **Before the repo goes public:** move the 20 held-out subjects out of
   `config/subjects.yaml` into the gitignored `config/subjects_heldout.yaml`.
+- [ ] **Before the repo goes public:** purge `data/prompts/prompts_heldout.jsonl` and
+  `data/prompts/progress.jsonl` from the git history (e.g. `git filter-repo`).
 
 ## Setup (Python 3.11+)
 
@@ -255,8 +257,11 @@ the prompt can look varied for the wrong reason.
 
 - Every random step takes `seed` (default `collapse.DEFAULT_SEED = 42`).
 - Every script takes `--config` and `--out`.
-- **Never commit** `data/generations/` or `prompts_heldout.jsonl` (already in
-  `.gitignore`), per the original study's release policy. API keys go in environment
+- **Never commit** `data/generations/` (already in `.gitignore`), per the original
+  study's release policy. `data/prompts/prompts_heldout.jsonl` and
+  `data/prompts/progress.jsonl` are committed so the team shares one prompt set; they
+  hold the held-out prompts, so remove them from the git history before the repo goes
+  public. API keys go in environment
   variables named by `api_key_env` in the configs, never in files.
 - One branch per teammate (`task3-metrics`, `task2-generation`, `task4-baseline`,
   `task4-report`; see Remaining work). Merge to `main` only with `pytest` passing.

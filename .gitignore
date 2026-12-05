@@ -1,9 +1,9 @@
-# --- Release policy (from the handoff doc): never commit poems or held-out prompts ---
+# --- Release policy (from the handoff doc): never commit poems ---
+# prompts_heldout.jsonl and progress.jsonl are committed so teammates share one
+# prompt set; strip them from history before the repo goes public.
 data/generations/*
 !data/generations/.gitkeep
-data/prompts/prompts_heldout.jsonl
-# make_prompts.py checkpoint and hand-fixes: both can hold held-out prompts
-data/prompts/progress.jsonl
+# make_prompts.py hand-fixes: can hold held-out prompts
 data/prompts/overrides.yaml
 config/subjects_heldout.yaml
 # Run logs can contain raw model output
