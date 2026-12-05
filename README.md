@@ -16,11 +16,11 @@ The full plan, data contracts and per-task specs are in
 | --- | --- |
 | Prompts | **Done.** 1,000 prompts frozen (800 public, 200 held out) |
 | Generation runner | **Code done.** Only a 100-poem pilot has been generated, from Claude Haiku, which can't be a model under test (it wrote the prompts) |
-| Measures | **Not merged.** Every measure function on `main` is still a stub; the Task 3 code exists but hasn't been pushed |
+| Measures | **Done.** All nine measures, including rhyme, merged to `main` on Dec 5; tested on the 60-poem fixture |
 | Baseline, bootstrap, report | **Not started** |
 | Fixture | **Done.** 60 poems from 2 models (see Data contracts) |
 
-`pytest`: 117 passed, 17 skipped (the unimplemented functions).
+`pytest`: 148 passed, 3 skipped (Task 4's `shuffled_corpus` and `bootstrap_ci`).
 
 ## Remaining work
 
@@ -49,23 +49,23 @@ every real number waits on their runs.
 
 ### Teammate 1: Measures
 
-- [ ] Push the Task 3 code to `task3-metrics`. Before merging, remove the single score:
+- [x] Push the Task 3 code to `task3-metrics`. Before merging, remove the single score:
   `homogeneity.py`, `config/homogeneity.yaml`, the `homogeneity` stage, `--config` and
   `test_homogeneity.py`.
-- [ ] Implement rhyme: `line_end_words`, `rhyme_pairs` (nearest earlier rhyme within 4
+- [x] Implement rhyme: `line_end_words`, `rhyme_pairs` (nearest earlier rhyme within 4
   lines) and `rhyme_stats`. Count each distinct pair once per poem, so villanelle
   refrains don't inflate the numbers.
-- [ ] **Cross-subject fix:** compare only pairs in different forms, for both the
+- [x] **Cross-subject fix:** compare only pairs in different forms, for both the
   cross-subject and same-subject values. (Each subject appears once per form, so
   same-subject pairs are always different forms; mixing in same-form pairs on the
   cross-subject side biases the result toward "subject doesn't matter".)
-- [ ] **Plurals:** move `word_variants()` from `prompts/validate.py` into `common/text.py`,
+- [x] **Plurals:** move `word_variants()` from `prompts/validate.py` into `common/text.py`,
   and use it in the subject check, the phrase filter and the cross-subject filter.
-- [ ] **Repeat counting** (with Teammate 3): repeated openings, phrases and titles count
+- [x] **Repeat counting** (with Teammate 3): repeated openings, phrases and titles count
   only across different `prompt_id`s, so bootstrap copies of a poem don't count as repeats.
-- [ ] Update the comments that still say Task 4 owns rhyme: `src/collapse/__init__.py`,
+- [x] Update the comments that still say Task 4 owns rhyme: `src/collapse/__init__.py`,
   the `rhyme.py` header and the `test_rhyme_baseline.py` header.
-- [ ] Use the 60-poem fixture to test `self_similarity`, the same-subject value and
+- [x] Use the 60-poem fixture to test `self_similarity`, the same-subject value and
   `vocab`. Get `test_compute_all_on_fixture` passing.
 - [ ] On the first real run, open 10 poems containing the top word and the top phrase,
   and confirm the counts.
@@ -92,6 +92,8 @@ The biggest job, mostly waiting on compute, so start right away.
 - [ ] Implement `bootstrap_ci` with the duplicate fix. Bootstrap resamples contain copies
   of the same poem, and a copy must not count as a repeat: on 1,000 poems with no repeated
   opening, the naive count gives about 0.63 instead of 0. Add that as a test.
+  (The measures already count repeated openings, phrases and titles only across different
+  `prompt_id`s, so `bootstrap_ci` can resample plainly; the test checks that it holds.)
 - [ ] **Speed:** compute every number in one pass per resample, instead of rerunning
   `compute_all` 1,000 times per number (the current `ci` stage in `score.py` does that).
   Profile before M3.
@@ -207,13 +209,13 @@ All measures use `ok` rows only and the shared preprocessing in `collapse.common
 | Section | File | What it measures |
 | --- | --- | --- |
 | `word_share` | `metrics/words.py` | Share of poems containing each word (stopwords and words under 3 letters removed); top 20 |
-| `openings` | `metrics/openings.py` | First 3 words of each poem; top 10, `top1_share`, and `repeated_share` (share of poems whose opening also opens another poem) |
-| `titles` | `metrics/titles.py` | Normalized titles: `n_titled`, `distinct_per_titled`, top 10 |
+| `openings` | `metrics/openings.py` | First 3 words of each poem; top 10, `top1_share`, and `repeated_share` (share of poems whose opening also opens a poem from a different prompt) |
+| `titles` | `metrics/titles.py` | Normalized titles: `n_titled`, `distinct_per_titled`, top 10 (each `prompt_id` counted once) |
 | `self_similarity` | `metrics/similarity.py` | Mean pairwise Jaccard of content words within each form (2,000 sampled pairs above that) |
 | `vocab` | `metrics/vocab.py` | Top-50 word overlap between models; words over-represented in one model |
-| `phrases` | `metrics/phrases.py` | 4-word sequences recurring across poems, counted once per poem |
-| `cross_subject` | `metrics/cross_subject.py` | Mean Jaccard between poems on *different* subjects (`mean_jaccard`), each poem's subject words removed; same-subject value for contrast |
-| `rhyme` | `rhyme/rhyme.py` | Distinct rhyme pairs (capability), share taken by the top 10% of pairs (`top10pct_share`, use), top 10 pairs, dictionary miss rate |
+| `phrases` | `metrics/phrases.py` | 4-word sequences recurring across poems from at least 2 different prompts, counted once per poem |
+| `cross_subject` | `metrics/cross_subject.py` | Mean Jaccard between poems on *different* subjects (`mean_jaccard`), each poem's subject words removed; same-subject value for contrast; different-form pairs only |
+| `rhyme` | `rhyme/rhyme.py` | Distinct rhyme pairs (capability), share taken by the top 10% of pairs (`top10pct_share`, use), top 10 pairs, dictionary miss rate; each pair counted once per poem |
 | `adherence` | `metrics/adherence.py` | Did the poem fit its form, and does it name its subject? Reported as a flag |
 
 **Choices worth knowing**
@@ -221,12 +223,19 @@ All measures use `ok` rows only and the shared preprocessing in `collapse.common
 - **Rhyme counting:** each line pairs with at most one earlier line: the nearest one,
   within 4 lines, that rhymes with it. AABB and ABAB give 2 rhymes; a limerick gives 3.
   Repeating a word is not a rhyme. The CMU Pronouncing Dictionary decides what rhymes.
+  Each distinct pair counts once per poem, so a villanelle's refrain doesn't inflate it.
 - **Phrases:** n-grams made only of stopwords are dropped, and so are n-grams whose
-  content words all come from the poem's own subject, so "a broken umbrella" repeating
-  across umbrella poems doesn't count as collapse.
+  content words all come from the poem's own subject (plurals folded), so "frog"
+  repeating across poems about "frogs" doesn't count as collapse.
 - **Cross-subject similarity** tests the study's central claim, that poems converge
   whatever the prompt asks. If the cross-subject value is close to the same-subject
-  value, the subject barely changes what the model writes. Up to 5,000 sampled pairs.
+  value, the subject barely changes what the model writes. Only pairs in different forms
+  count, on both sides, so two haiku don't look alike just for being haiku. Up to 5,000
+  sampled pairs.
+- **Plurals** are folded the same way everywhere (`common.text.word_variants`): the
+  prompt check, the subject check, the phrase filter and the cross-subject filter.
+- **Copies are not repeats:** repeated openings, phrases and titles count only across
+  different `prompt_id`s, so bootstrap resamples don't invent repeats.
 - **No structural measure:** forms differ by design (haiku vs. sonnet), so line and
   stanza counts aren't a fair collapse signal.
 
@@ -243,9 +252,11 @@ the prompt can look varied for the wrong reason.
 
 **Open issues**
 
-1. The subject check is too strict: it passed 2 of 7 poems on the old 8-poem fixture,
-   because good poems allude to their subject (the umbrella poem never said "umbrella"). Read
-   `subject_rate` as a lower bound until the team decides how to handle it.
+1. The subject check is too strict: even with plurals folded, it passes 76% of
+   fixture-model-a's poems and 38% of fixture-model-b's, so both get flagged. Good poems
+   allude to their subject instead of naming it. Read `subject_rate` as a lower bound
+   until the team decides how to handle it (lower threshold, informational only, or a
+   non-lexical check).
 2. Bootstrap is slower now that `compute_all` also runs phrases and cross-subject
    similarity; Task 4 should profile before the full run.
 3. Not yet checked on real output: open 10 poems containing the top word and top phrase
