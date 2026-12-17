@@ -41,9 +41,11 @@ def _resample_indices(n: int, B: int, seed: int) -> list[list[int]]:
 
 def _scalar_results(records, scalars_fn, index_lists, workers: int) -> list[dict[str, float]]:
     global _JOB
-    if workers <= 1 or len(index_lists) < 2:
-        return [scalars_fn([records[i] for i in idx]) for idx in index_lists]
     import multiprocessing as mp
+    # Without fork (Windows), run serially: spawn would have to pickle scalars_fn, which may be
+    # a closure. Results are the same for any number of workers.
+    if workers <= 1 or len(index_lists) < 2 or "fork" not in mp.get_all_start_methods():
+        return [scalars_fn([records[i] for i in idx]) for idx in index_lists]
     _JOB = (records, scalars_fn)
     try:
         with mp.get_context("fork").Pool(workers) as pool:
@@ -74,7 +76,8 @@ def bootstrap_cis(
     the resample spread and removes that shift; for unbiased scalars median ~ est, so the
     interval is about the same as before.
 
-    `workers` > 1 runs resamples in a fork pool; results are identical for any `workers`.
+    `workers` > 1 runs resamples in a fork pool (serially where fork is unavailable, e.g.
+    Windows); results are identical for any `workers`.
     `bounds` clips intervals (every headline scalar is a share in [0, 1]); None to skip.
 
     A scalar missing or NaN in some resamples (e.g. a form that wasn't drawn) gets its interval

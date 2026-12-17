@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-import fcntl
 import hashlib
 import json
 import threading
@@ -21,6 +20,12 @@ from collapse.common.schemas import Generation, Prompt
 from collapse.generate.adapters import ChatClient
 from collapse.generate.parse import classify, clean_body, split_title
 
+try:
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None
+    import msvcrt
+
 logger = logging.getLogger(__name__)
 RATE_LIMIT_ATTEMPTS = 8  # 429s clear once the provider's per-minute window resets
 
@@ -30,6 +35,30 @@ def _stop_retrying(retry_state) -> bool:
     exc = retry_state.outcome.exception() if retry_state.outcome else None
     limit = RATE_LIMIT_ATTEMPTS if getattr(exc, "status_code", None) == 429 else 3
     return retry_state.attempt_number >= limit
+
+
+def _try_lock(lock) -> bool:
+    """Take an exclusive, non-blocking lock on an open file; False if another process holds it."""
+    if fcntl is not None:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return False
+        return True
+    lock.seek(0)
+    try:
+        msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+    except OSError:
+        return False
+    return True
+
+
+def _unlock(lock) -> None:
+    if fcntl is not None:
+        fcntl.flock(lock, fcntl.LOCK_UN)
+    else:
+        lock.seek(0)
+        msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
 
 
 def run_model(
@@ -45,15 +74,13 @@ def run_model(
     path = Path(out_path)
     lock_path = path.parent / ".runs" / f"{path.stem}.lock"
     lock_path.parent.mkdir(parents=True, exist_ok=True)
-    with lock_path.open("a") as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as exc:
-            raise RuntimeError(f"Another worker owns {path}") from exc
+    with lock_path.open("a+") as lock:
+        if not _try_lock(lock):
+            raise RuntimeError(f"Another worker owns {path}")
         try:
             _run_model(model_cfg, prompts, out_path, seed, client, stop_event, concurrency)
         finally:
-            fcntl.flock(lock, fcntl.LOCK_UN)
+            _unlock(lock)
 
 
 def _run_model(
