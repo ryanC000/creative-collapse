@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "poetry-collapse"
 version = "0.1.0"
-description = "Poetry Collapse Benchmark: lexical measures of homogeneity in LLM-written poems (method after J. Matthews)."
+description = "Poetry Collapse Benchmark: lexical measures of homogeneity in LLM-written poems (method after Matthews & Hamilton, 2026)."
 requires-python = ">=3.11"
 dependencies = [
     "pyyaml>=6.0",

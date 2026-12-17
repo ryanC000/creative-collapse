@@ -1,7 +1,7 @@
 """Build reports/report.md from data/scores/*.metrics.json. Owner: Task 4.
 
 Every number in the report must trace to a score file. Report contents (handoff doc):
-  1. Method summary crediting Matthews + scope note (measures collapse, not creativity)
+  1. Method summary crediting Matthews & Hamilton + scope note (measures collapse, not creativity)
   2. Profile table: one column per model + random baseline, with intervals
   3. Top-10 lists per model: words, openings, titles, rhyme pairs
   4. Figures: top-10 word shares; top-opening share vs baseline;
@@ -12,12 +12,12 @@ Every number in the report must trace to a score file. Report contents (handoff 
 from __future__ import annotations
 
 SCOPE_NOTE = (
-    "This recreates the study's measurement of collapse. "
+    "This adapts the study's measurement of collapse. "
     "It doesn't measure creativity."
 )
 CREDIT = (
-    "Method after Jacob Matthews's poetry-generation study "
-    "(presented Nov 10, 2026, Cornell FREN 3526)."
+    "Method adapted from Matthews & Hamilton, 'Language Models are Lazy Poets' "
+    "(arXiv:2610.24223, 2026)."
 )
 
 

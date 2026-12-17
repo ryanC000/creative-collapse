@@ -1,6 +1,6 @@
 """Poetry Collapse Benchmark.
 
-Recreates Jacob Matthews's poetry-generation study (Cornell FREN 3526, Nov 10, 2026):
+Adapts the methodology of Matthews & Hamilton (arXiv:2610.24223, 2026):
 measure how homogeneous ("collapsed") a model's poems are with transparent lexical counts.
 
 Subpackages, by owner (see the handoff doc):

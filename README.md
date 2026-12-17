@@ -237,4 +237,4 @@ tests/                  Pipeline and measurement tests
 
 ## Attribution
 
-The benchmark's measurement approach follows Jacob Matthews's poetry-generation study, presented November 10, 2026, in Cornell FREN 3526, as credited in the original project documentation. CCI is the composite used in this project's final results snapshot. This repository measures lexical collapse and should be read as an exploratory benchmark rather than a validated creativity assessment.
+This benchmark adapts the methodology of Matthews and Hamilton, [*Language Models are Lazy Poets: Creative Mode Collapse at Scale*](https://arxiv.org/abs/2610.24223) (arXiv:2610.24223, 2026), including form × subject prompting and lexical measures of repeated openings, vocabulary, and rhyme concentration. All prompts, code, and generated poems in this repository were created independently; no data or code from the original study was used. The composite CCI, shuffled-corpus baseline, prompt-adherence checks, and closed-model comparisons are additions in this project. This is an exploratory benchmark rather than a validated creativity assessment.
